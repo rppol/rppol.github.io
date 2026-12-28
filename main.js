@@ -50,9 +50,9 @@ async function nameplate() {
       l.letters.forEach((s, i) => (s.style.fontVariationSettings = `"wdth" ${(50 + 50 * clamp(l.t[i] + lo, 0, 2)).toFixed(1)}`));
     }
   }
-  build();
+  build(); draw(1);
   let w = root.clientWidth;
-  addEventListener("resize", () => { if (root.clientWidth !== w) { w = root.clientWidth; build(); } });
+  addEventListener("resize", () => { if (root.clientWidth !== w) { w = root.clientWidth; build(); draw(1); } });
   const move = (e) => { const r = root.getBoundingClientRect(); x = (e.clientX - r.left) / r.width; };
   root.addEventListener("pointermove", move); root.addEventListener("pointerdown", move);
   root.addEventListener("pointerleave", () => { x = null; });
