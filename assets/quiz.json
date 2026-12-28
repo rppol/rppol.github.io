@@ -1,0 +1,32 @@
+[
+  {
+    "q": "How does Redis achieve high throughput despite being single-threaded?",
+    "a": "Redis stays fast while single-threaded because its event loop avoids lock contention and I/O is the bottleneck, not CPU.",
+    "d": [
+      "Cache-based rate limiting uses Redis INCR plus EXPIRE, or a sorted set for sliding windows.",
+      "A leaderboard cache is best built with a Redis sorted set, giving O(log n) rank and range queries."
+    ],
+    "m": "hld/caching",
+    "f": "caching.md"
+  },
+  {
+    "q": "What is the time complexity of Python dict lookup, and what is the worst case?",
+    "a": "Python dict lookup is O(1) average but degrades to O(n) worst case if adversarial keys collide into the same bucket.",
+    "d": [
+      "It disproved Yao's 1985 conjecture that greedy open addressing needs about 1/delta probes per worst insert; funnel hashing needs O(log^2 1/delta). Production maps stay at 7/8 load.",
+      "x in list is an O(n) linear scan while x in set is an O(1) average hash lookup, so using a list for membership checks in a loop silently creates O(n^2) code."
+    ],
+    "m": "cs_fundamentals/arrays_strings_and_hashing",
+    "f": "arrays_strings_and_hashing.md"
+  },
+  {
+    "q": "What is cache avalanche, and how is it different from a cache stampede?",
+    "a": "Cache avalanche is many keys expiring together; a cache stampede is many requests racing to refill one key.",
+    "d": [
+      "LFU beats LRU when hot keys are frequently accessed but not necessarily the most recent.",
+      "Facebook invalidates Memcached keys by reading the MySQL binlog and deleting keys for changed rows."
+    ],
+    "m": "hld/caching",
+    "f": "caching.md"
+  }
+]
