@@ -19,44 +19,35 @@ function pick(group, fn) {
   });
 }
 
-/* The name: nine letters share the width of the page. */
-async function nameplate() {
-  const root = $("#name"), STEPS = [50, 100, 150];
-  await document.fonts.load("800 100px Anybody");
-  let lines = [], x = null, idle = 0;
-  function build() {
-    const words = root.clientWidth < 700 ? ["Rutik", "Pol"] : ["Rutik Pol"];
-    root.innerHTML = words.map((w) => `<div class="line" aria-hidden="true">${[...w].map((c) => (c === " " ? "<i></i>" : `<span>${c}</span>`)).join("")}</div>`).join("");
-    lines = [...root.children].map((line) => {
-      const letters = [...line.querySelectorAll("span")];
-      line.style.fontSize = "100px"; line.style.width = "max-content";
-      const widths = STEPS.map((s) => { letters.forEach((l) => (l.style.fontVariationSettings = `"wdth" ${s}`)); return letters.map((l) => l.getBoundingClientRect().width); });
-      const gap = line.querySelector("i") ? 16 : 0, mid = widths[0].reduce((a, w, i) => a + (w + widths[1][i]) / 2, gap);
-      const size = (100 * root.clientWidth) / mid;
-      line.style.fontSize = size + "px"; line.style.width = "";
-      return { letters, widths, room: 100 * root.clientWidth / size - gap, t: letters.map(() => 0.5) };
+/* The signal behind the first line: one curve, seen many times with a small shift. */
+function signal() {
+  const cv = $("#signal"), g = cv.getContext("2d"), N = 34; let W, H, t = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); draw(0); };
+  function draw(dt) {
+    t += dt * 0.12; g.clearRect(0, 0, W, H);
+    const fade = g.createLinearGradient(0, 0, W, 0); for (const [p, a] of [[0, 0], [0.18, 1], [0.82, 1], [1, 0]]) fade.addColorStop(p, `rgba(212,175,106,${a})`);
+    g.strokeStyle = fade; g.lineWidth = 1;
+    for (let k = 0; k < N; k++) {
+      const q = k / (N - 1); g.globalAlpha = 0.1 + 0.34 * (1 - Math.abs(2 * q - 1)); g.beginPath();
+      for (let i = 0; i <= 90; i++) { const u = i / 90, e = Math.sin(Math.PI * u) ** 1.3, y = H * 0.84 + (q - 0.5) * H * 0.2 * (0.12 + e) * Math.cos(5.2 * u + t) + H * 0.05 * e * Math.sin(8.5 * u + q * 2.2 - t * 1.6); i ? g.lineTo(u * W, y) : g.moveTo(0, y); }
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  size(); addEventListener("resize", size); if (!still.matches) whileSeen(cv, draw);
+}
+
+/* "Try it" swaps the picture for the working version. */
+function covers() {
+  for (const w of document.querySelectorAll(".work")) {
+    const b = w.querySelector(".pill"), art = w.querySelector(".art"), demo = w.querySelector(".demo");
+    b.addEventListener("click", () => {
+      const open = demo.hidden; demo.hidden = !open; art.hidden = open; b.setAttribute("aria-expanded", open); b.textContent = open ? "Close" : "Try it";
+      if (!open) return;
+      dispatchEvent(new Event("resize"));
+      if (demo.getBoundingClientRect().bottom > innerHeight) demo.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" });
     });
   }
-  const width = (l, i, t) => (t < 1 ? l.widths[0][i] + (l.widths[1][i] - l.widths[0][i]) * t : l.widths[1][i] + (l.widths[2][i] - l.widths[1][i]) * (t - 1));
-  function draw(dt) {
-    idle += dt;
-    const at = x ?? (still.matches ? null : 0.5 + 0.46 * Math.sin(idle * 0.7));
-    for (const l of lines) {
-      const n = l.letters.length;
-      const want = l.letters.map((_, i) => 0.3 + (at === null ? 0.2 : 1.7 * Math.exp(-(((i + 0.5) / n - at) ** 2) / 0.012)));
-      l.t = l.t.map((v, i) => v + (want[i] - v) * Math.min(1, dt * 9));
-      let lo = -2, hi = 2;                          // one shift for all letters makes them fill the line exactly
-      for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2, sum = l.t.reduce((a, v, i) => a + width(l, i, clamp(v + m, 0, 2)), 0); if (sum > l.room) hi = m; else lo = m; }
-      l.letters.forEach((s, i) => (s.style.fontVariationSettings = `"wdth" ${(50 + 50 * clamp(l.t[i] + lo, 0, 2)).toFixed(1)}`));
-    }
-  }
-  build(); draw(1);
-  let w = root.clientWidth;
-  addEventListener("resize", () => { if (root.clientWidth !== w) { w = root.clientWidth; build(); draw(1); } });
-  const move = (e) => { const r = root.getBoundingClientRect(); x = (e.clientX - r.left) / r.width; };
-  root.addEventListener("pointermove", move); root.addEventListener("pointerdown", move);
-  root.addEventListener("pointerleave", () => { x = null; });
-  whileSeen(root, draw);
 }
 
 /* Cybertron: clients, seven slots, and a 429 when all are busy. Four times slower than real life. */
@@ -64,43 +55,43 @@ function pool() {
   const cv = $("#pool"), g = cv.getContext("2d"), SLOTS = 7, SLOW = 4, FLY = 0.55, LAT = { FP32: 0.431, FP16: 0.225 };
   let W, H, narrow, clients = [], slots = Array(SLOTS).fill(null), drops = [], prec = "FP32", served = 0, refused = 0;
   const size = () => {
-    const w = cv.clientWidth, d = Math.min(2, devicePixelRatio); narrow = w < 620; W = narrow ? 420 : 1200; H = narrow ? 470 : 430;
+    const w = cv.clientWidth || 600, d = Math.min(2, devicePixelRatio); narrow = w < 460; W = narrow ? 420 : 760; H = narrow ? 470 : 400;
     cv.style.aspectRatio = `${W}/${H}`; cv.width = w * d; cv.height = (w * d * H) / W; g.setTransform((w * d) / W, 0, 0, (w * d) / W, 0, 0);
   };
   const cy = (i) => H / 2 - 21 + (i - (clients.length - 1) / 2) * Math.min(46, (H - 110) / Math.max(1, clients.length - 1)), sy = (i) => 34 + (i * (H - 110)) / (SLOTS - 1);
-  const X = () => (narrow ? { c: 22, a: 130, b: 330, o: 398 } : { c: 60, a: 420, b: 800, o: 1130 });
+  const X = () => (narrow ? { c: 22, a: 130, b: 330, o: 398 } : { c: 30, a: 235, b: 525, o: 725 });
   const add = () => ({ s: "wait", t: Math.random() * 0.8, len: 0.4 + Math.random() * 0.6 });
   const setN = (n) => { while (clients.length < n) clients.push(add()); clients.slice(n).forEach((c) => { if (c.slot != null) slots[c.slot] = null; }); clients.length = n; };
   const box = (x, y, w, h, c, r = 6) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
   const ease = (t) => 1 - (1 - t) ** 3;
   function draw(dt) {
-    const p = X(); g.clearRect(0, 0, W, H); g.font = `600 ${narrow ? 15 : 17}px Hanken, sans-serif`; g.textBaseline = "middle";
-    for (let i = 0; i < SLOTS; i++) box(p.a, sy(i) - 17, p.b - p.a, 34, "#1c3488", 10);
+    const p = X(); g.clearRect(0, 0, W, H); g.font = `600 ${narrow ? 15 : 14}px Archivo, sans-serif`; g.textBaseline = "middle";
+    for (let i = 0; i < SLOTS; i++) box(p.a, sy(i) - 17, p.b - p.a, 34, "#1e2d4d", 10);
     clients.forEach((c, i) => {
-      const w = (narrow ? 26 : 46) * c.len + 12; c.t -= dt;
-      box(p.c - 9, cy(i) - 9, 18, 18, "#6f8cf0", 9);
+      const w = (narrow ? 26 : 34) * c.len + 12; c.t -= dt;
+      box(p.c - 9, cy(i) - 9, 18, 18, "#8d9ab4", 9);
       if (c.s === "wait" && c.t <= 0) { c.s = "fly"; c.t = FLY; c.len = 0.3 + Math.random() * 0.7; c.aim = slots.indexOf(null); if (c.aim >= 0) slots[c.aim] = c; c.slot = c.aim >= 0 ? c.aim : null; }
       else if (c.s === "fly") {
         const k = ease(clamp(1 - c.t / FLY, 0, 1)), ty = c.slot != null ? sy(c.slot) : sy(i % SLOTS);
-        box(p.c + 14 + (p.a - p.c - 14 - (c.slot != null ? 0 : w)) * k, cy(i) + (ty - cy(i)) * k - 11, w, 22, "#ffc62b");
+        box(p.c + 14 + (p.a - p.c - 14 - (c.slot != null ? 0 : w)) * k, cy(i) + (ty - cy(i)) * k - 11, w, 22, "#5aaee6");
         if (c.t <= 0) {
           if (c.slot != null) { c.s = "work"; c.full = c.t = LAT[prec] * SLOW * (0.8 + c.len * 0.35); }
           else { refused++; drops.push({ x: p.a - w, y: ty, w, vx: -60 - Math.random() * 60, vy: -120, a: 0 }); c.s = "wait"; c.t = 0.05 * SLOW + Math.random() * 0.5; }
         }
       } else if (c.s === "work") {
-        const k = clamp(1 - c.t / c.full, 0.03, 1); box(p.a + 5, sy(c.slot) - 12, (p.b - p.a - 10) * k, 24, "#ffc62b", 7);
+        const k = clamp(1 - c.t / c.full, 0.03, 1); box(p.a + 5, sy(c.slot) - 12, (p.b - p.a - 10) * k, 24, "#5aaee6", 7);
         if (c.t <= 0) { slots[c.slot] = null; c.from = c.slot; c.slot = null; served++; c.s = "out"; c.t = FLY; }
       } else if (c.s === "out") {
-        const k = ease(clamp(1 - c.t / FLY, 0, 1)); g.globalAlpha = 1 - k * k; box(p.b + 8 + (p.o - p.b - 40) * k, sy(c.from) - 11, narrow ? 34 : 52, 22, "#7be3a2");
-        g.fillStyle = "#0e1f60"; g.fillText("200", p.b + (narrow ? 12 : 20) + (p.o - p.b - 40) * k, sy(c.from) + 1); g.globalAlpha = 1;
+        const k = ease(clamp(1 - c.t / FLY, 0, 1)); g.globalAlpha = 1 - k * k; box(p.b + 8 + (p.o - p.b - 40) * k, sy(c.from) - 11, narrow ? 34 : 40, 22, "#6fce80");
+        g.fillStyle = "#101a30"; g.fillText("200", p.b + (narrow ? 12 : 14) + (p.o - p.b - 40) * k, sy(c.from) + 1); g.globalAlpha = 1;
         if (c.t <= 0) { c.s = "wait"; c.t = 0.1; }
       }
     });
     drops = drops.filter((d) => {
       d.a += dt; d.vy += 700 * dt; d.x += d.vx * dt; d.y += d.vy * dt; g.globalAlpha = clamp(1.4 - d.a, 0, 1);
-      box(d.x, d.y - 11, Math.max(d.w, 38), 22, "#ff8a70"); g.fillStyle = "#0e1f60"; g.fillText("429", d.x + 5, d.y + 1); g.globalAlpha = 1; return d.y < H + 20;
+      box(d.x, d.y - 11, Math.max(d.w, 38), 22, "#ff8a75"); g.fillStyle = "#101a30"; g.fillText("429", d.x + 5, d.y + 1); g.globalAlpha = 1; return d.y < H + 20;
     });
-    g.fillStyle = "#c9d4ff"; const y = H - 22; g.textAlign = "left"; g.fillText(narrow ? "clients" : "clients", p.c - 12, y); g.textAlign = "center"; g.fillText("7 slots", (p.a + p.b) / 2, y); g.textAlign = "right"; g.fillText(narrow ? "" : "answers", p.o + 10, y); g.textAlign = "left";
+    g.fillStyle = "#a3afc6"; const y = H - 22; g.textAlign = "left"; g.fillText(narrow ? "clients" : "clients", p.c - 12, y); g.textAlign = "center"; g.fillText("7 slots", (p.a + p.b) / 2, y); g.textAlign = "right"; g.fillText(narrow ? "" : "answers", p.o + 10, y); g.textAlign = "left";
     $("#served").textContent = served; $("#refused").textContent = refused;
   }
   $("#clients").addEventListener("input", (e) => { $("#clientsOut").textContent = e.target.value; setN(+e.target.value); });
@@ -144,7 +135,7 @@ function snapshot() {
     u.set(nu); v.set(nv); s.step++;
   }
   const sum = (s) => { let h = 2166136261; for (const a of [s.u, s.v]) { const w = new Uint32Array(a.buffer); for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w[i], 16777619); } return (h >>> 0).toString(16).padStart(8, "0"); };
-  const paint = (cv, s) => { const g = cv.getContext("2d"), im = g.createImageData(N, N); for (let i = 0; i < cells; i++) { const k = s ? clamp(s.v[i] * 3.1, 0, 1) : 0; im.data[i * 4] = 18 + 237 * Math.min(1, k * 1.5); im.data[i * 4 + 1] = 5 + 206 * k ** 1.4; im.data[i * 4 + 2] = 3 + 74 * k ** 2; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); };
+  const paint = (cv, s) => { const g = cv.getContext("2d"), im = g.createImageData(N, N); for (let i = 0; i < cells; i++) { const k = s ? clamp(s.v[i] * 3.1, 0, 1) : 0; im.data[i * 4] = 11 + 201 * k; im.data[i * 4 + 1] = 17 + 158 * k ** 1.15; im.data[i * 4 + 2] = 32 + 74 * k ** 1.3; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); };
   const copy = (s) => ({ u: s.u.slice(), v: s.v.slice(), step: s.step });
   let ref = seed(), job = seed(), saved = copy(job), frame = 0;
   const note = $("#snapNote"), btn = $("#kill"), state = $("#jobState");
@@ -169,7 +160,7 @@ function snapshot() {
 function mention() {
   const lanes = $("#lanes"), thread = $("#thread"), ask = $("#ask"), crash = $("#crash"), SPAN = 15, WORK = 7, LEASE = 2;
   let queue = true, run = null, timer = 0;
-  const bar = (lane, from, cls, text) => { const b = document.createElement("div"); b.className = "bar " + cls; b.textContent = text; b.style.left = (from / SPAN) * 100 + "%"; lanes.querySelector(`[data-l=${lane}] .track`).append(b); return { b, from, to: null }; };
+  const bar = (lane, from, cls, text) => { const b = document.createElement("div"); b.className = "bar-x " + cls; b.textContent = text; b.style.left = (from / SPAN) * 100 + "%"; lanes.querySelector(`[data-l=${lane}] .track`).append(b); return { b, from, to: null }; };
   const post = (who, text, cls = "") => { const p = document.createElement("p"); p.className = cls; p.innerHTML = `<b>${who}</b>`; p.append(text); thread.append(p); };
   const reset = () => { cancelAnimationFrame(timer); run = null; crash.disabled = true; ask.disabled = false; lanes.innerHTML = ["Slack", "Backend", "Worker"].map((l) => `<div class="lane" data-l="${l}"><span>${l}</span><div class="track">${l === "Slack" ? `<div class="limit" style="left:${(3 / SPAN) * 100}%"><b>3 s</b></div>` : ""}</div></div>`).join(""); thread.innerHTML = ""; post("Asha", "@bot why did checkout fail last night?"); };
   function start() {
@@ -205,16 +196,16 @@ function mention() {
 function room() {
   const svg = $("#plan"), W = 420, H = 340, NS = "http://www.w3.org/2000/svg", DOOR = { x: 0, y: 325, r: 85 }, CELL = 5, SHOULDER = 55;
   const P = [
-    { id: "TV unit", x: 150, y: 4, w: 150, h: 40, c: "#ffc62b" }, { id: "Table", x: 175, y: 190, w: 100, h: 50, c: "#9ad4ff" },
+    { id: "TV unit", x: 150, y: 4, w: 150, h: 40, c: "#5aaee6" }, { id: "Table", x: 175, y: 190, w: 100, h: 50, c: "#9ad4ff" },
     { id: "Sofa", x: 40, y: 246, w: 210, h: 90, c: "#b6f36b", back: 1 }, { id: "Armchair", x: 325, y: 170, w: 80, h: 80, c: "#d9c8ff" }];
   const mk = (t, a, to = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); to.append(e); return e; };
   mk("rect", { class: "floor", x: 0, y: 0, width: W, height: H });
   mk("path", { class: "door", d: `M0 ${DOOR.y} L${DOOR.r} ${DOOR.y} A${DOOR.r} ${DOOR.r} 0 0 0 0 ${DOOR.y - DOOR.r} Z` });
-  mk("line", { x1: 0, x2: 0, y1: DOOR.y - DOOR.r, y2: DOOR.y, stroke: "#fff", "stroke-width": 8 });
+  mk("line", { x1: 0, x2: 0, y1: DOOR.y - DOOR.r, y2: DOOR.y, stroke: "#16223c", "stroke-width": 7 });
   for (const p of P) {
     p.g = mk("g", { class: "piece", tabindex: 0, role: "button", "aria-label": p.id + ". Move with the arrow keys." });
-    p.r = mk("rect", { width: p.w, height: p.h, rx: 9, fill: p.c }, p.g);
-    if (p.back) mk("rect", { y: p.h - 22, width: p.w, height: 22, rx: 9, fill: "none" }, p.g);
+    p.r = mk("rect", { width: p.w, height: p.h, rx: 4, class: "body" }, p.g);
+    if (p.back) mk("rect", { y: p.h - 22, width: p.w, height: 22, rx: 4, fill: "none" }, p.g);
     mk("text", { x: p.w / 2, y: (p.back ? p.h - 22 : p.h) / 2 }, p.g).textContent = p.id;
   }
   const [tv, table, sofa, chair] = P, hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -265,4 +256,4 @@ async function intents() {
   input.addEventListener("input", run); run();
 }
 
-for (const f of [nameplate, pool, quiz, snapshot, mention, room, intents]) Promise.resolve().then(f).catch((e) => console.error(f.name, e));
+for (const f of [signal, covers, pool, quiz, snapshot, mention, room, intents]) Promise.resolve().then(f).catch((e) => console.error(f.name, e));
