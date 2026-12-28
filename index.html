@@ -21,7 +21,7 @@
 
 <header class="top">
   <nav aria-label="Projects">
-    <a href="#cybertron">Cybertron</a><a href="#lora">LORA</a><a href="#snapshot">GPU snapshot</a><a href="#mention">Mention bot</a><a href="#room">Room agents</a><a href="#intent">BERT intents</a><a href="#writing">Writing</a>
+    <a href="#cybertron">Cybertron</a><a href="#lora">LORA</a><a href="#lazarus">Lazarus</a><a href="#mention">Mention bot</a><a href="#atrium">Atrium</a><a href="#mindreader">Mindreader</a><a href="#more">More</a><a href="#writing">Writing</a>
   </nav>
   <h1 id="name" aria-label="Rutik Pol"></h1>
   <div class="lead">
@@ -59,12 +59,13 @@
   <div class="machine" id="quiz" aria-live="polite"></div>
 </section>
 
-<section id="snapshot" class="room side flip">
+<section id="lazarus" class="room side flip">
   <div class="say">
-    <h2>Kill the GPU, keep the work</h2>
+    <h2>Lazarus</h2>
+    <p class="hook">Kill the GPU, keep the work.</p>
     <p>Two copies of one computation start from the same seed. The right one saves its bytes as it goes. Kill it: its memory is gone. Bring it back, and it catches up to the same bytes as the copy that never stopped.</p>
     <p>This page does it in JavaScript. The project does it to a Metal job on an Apple M3, across two processes, in 72 lines.</p>
-    <p class="links"><a href="https://rppol.github.io/m3-snapshot-poc/">Run it on your GPU</a><a href="https://github.com/rppol/m3-snapshot-poc">Read the code</a></p>
+    <p class="links"><a href="https://rppol.github.io/lazarus/">Run it on your GPU</a><a href="https://github.com/rppol/lazarus">Read the code</a></p>
   </div>
   <div class="machine">
     <div class="twins">
@@ -92,12 +93,13 @@
   <p class="links"><a href="https://rppol.github.io/claude-tag-poc/">Open the full simulator</a><a href="https://github.com/rppol/claude-tag-poc">Read the code</a></p>
 </section>
 
-<section id="room" class="room side">
+<section id="atrium" class="room side">
   <div class="say">
-    <h2>Will the sofa fit?</h2>
+    <h2>Atrium</h2>
+    <p class="hook">Will the sofa fit?</p>
     <p>A team of agents plans a real flat from 465 real product listings. The agents can suggest anything, but a geometry engine measures it, and its verdict is final.</p>
     <p>Drag the furniture, or select a piece and use the arrow keys. The distances come from the engine's own rules.</p>
-    <p class="links"><a href="https://rppol.github.io/eazli-agent-swarm/">Plan a room in 3D</a><a href="https://github.com/rppol/eazli-agent-swarm">Read the code</a></p>
+    <p class="links"><a href="https://rppol.github.io/atrium/">Plan a room in 3D</a><a href="https://github.com/rppol/atrium">Read the code</a></p>
   </div>
   <div class="machine">
     <svg id="plan" viewBox="-14 -14 448 368" role="group" aria-label="Floor plan"></svg>
@@ -105,9 +107,10 @@
   </div>
 </section>
 
-<section id="intent" class="room">
+<section id="mindreader" class="room">
   <div class="say">
-    <h2>What did you mean by that?</h2>
+    <h2>Mindreader</h2>
+    <p class="hook">What did you mean by that?</p>
     <p>An early project: fine-tune BERT to work out what a sentence asks for, then deploy it on AWS. It reached 99.5% on the validation set. BERT is too heavy for this page, so I trained a tiny word-counting model on the same data for you. It gets 668 of the 700 test sentences right in 31 KB.</p>
   </div>
   <div class="machine">
@@ -115,7 +118,16 @@
     <div class="tries" id="tries"></div>
     <div id="bars" aria-live="polite"></div>
   </div>
-  <p class="links"><a href="https://github.com/rppol/bert-intent-classification">Read the code</a></p>
+  <p class="links"><a href="https://github.com/rppol/mindreader">Read the code</a></p>
+</section>
+
+<section id="more" class="room">
+  <h2>More</h2>
+  <ul class="list">
+    <li><a href="https://rppol.github.io/harbinger/">Harbinger</a><span>Commodity signals from news. The model finds cited claims, and plain arithmetic makes the signal</span><a href="https://github.com/rppol/harbinger">Code</a></li>
+    <li><a href="https://rppol.github.io/galen/">Galen</a><span>The design of a clinical evidence platform, where every number traces back to its source</span><a href="https://github.com/rppol/galen">Code</a></li>
+    <li><a href="https://github.com/rppol/hyperdrive">Hyperdrive</a><span>Machine learning that stays on the GPU, from raw data to serving</span><a href="https://github.com/rppol/hyperdrive">Code</a></li>
+  </ul>
 </section>
 
 <section id="writing" class="room">
@@ -123,7 +135,7 @@
   <ul class="list">
     <li><a href="https://rppol.medium.com/stop-wasting-your-gpus-a-guide-to-high-density-deployments-in-kubernetes-32383dd48984">Stop wasting your GPUs</a><span>Packing many small models onto each GPU in Kubernetes</span><time>2025</time></li>
     <li><a href="https://rppol.medium.com/distributed-rate-limiting-with-bucket4j-redis-sqs-efbb9929c28a">Distributed rate limiting</a><span>With Bucket4j, Redis and SQS</span><time>2024</time></li>
-    <li><a href="https://rppol.medium.com/accelerating-mlops-with-the-power-of-gpus-f28be3ff56e1">Accelerating MLOps with GPUs</a><span>RAPIDS, Dask, XGBoost and Triton, with <a href="https://github.com/rppol/MLOps_GPU">the code</a></span><time>2021</time></li>
+    <li><a href="https://rppol.medium.com/accelerating-mlops-with-the-power-of-gpus-f28be3ff56e1">Accelerating MLOps with GPUs</a><span>RAPIDS, Dask, XGBoost and Triton, with <a href="https://github.com/rppol/hyperdrive">the code</a></span><time>2021</time></li>
     <li><a href="http://www.ijctjournal.org/volume8/issue1/ijct-v8i1p3.pdf">Monitoring storage on supercomputers</a><span>A survey paper, International Journal of Computer Techniques</span><time>2021</time></li>
   </ul>
 </section>
