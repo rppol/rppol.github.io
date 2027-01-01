@@ -1,13 +1,19 @@
 # rppol.github.io
 
-My portfolio. Each project has a small working version of its main idea on the page.
+My portfolio. Scrolling takes each project apart, and between projects the picture breaks into its own pixels and becomes the next one. Each project also has a small working version of its main idea.
 
-It is plain HTML, CSS and JavaScript, with no build step:
+It is plain HTML, CSS and JavaScript, with no library and no build step:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-The numbers in the Cybertron simulation come from its [measurements](https://github.com/rppol/cybertron/blob/main/docs/tuning.md). `assets/intents.json` is a naive Bayes model trained on the data of [alBERT](https://github.com/rppol/alBERT).
+| File | What it does |
+| --- | --- |
+| `film.js` | The scroll film: photo layers and about 46,000 points on one WebGL 2 canvas |
+| `main.js` | The text that goes with the film, and the six demos |
+| `assets/film` | The layers, with smaller copies for phones in `s/` |
 
-The look follows [LORA](https://github.com/rppol/lora-the-explorer). The pictures are drawn with code. Two of them use public-domain (CC0) chip photos by Fritzchens Fritz: a [Ryzen 5 9600X](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_9600X_DSCx16_CCD_poly@20xPol_FullHQ.jpg) in Cybertron, and a [PlayStation 4 Pro chip](https://commons.wikimedia.org/wiki/File:AMD@16nm@Jaguar_Polaris@Neo@Playstation_4_Pro@CXD90044GB_DSCx1_polysilicon_microscope_stitched@5x_(24915482017).jpg) in Lazarus. The font is Archivo, under the Open Font License.
+With reduced motion, or without WebGL 2, the page shows still pictures with the same text.
+
+The product pictures are generated with an image model and cut into layers. The LORA screens and clip frames are real screenshots. The numbers in the Cybertron simulation come from its [measurements](https://github.com/rppol/cybertron/blob/main/docs/tuning.md), and `assets/intents.json` is a naive Bayes model trained on the data of [alBERT](https://github.com/rppol/alBERT). The font is Archivo, under the Open Font License.

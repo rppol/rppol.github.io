@@ -11,36 +11,130 @@
 <meta property="og:url" content="https://rppol.github.io/">
 <meta property="og:image" content="https://rppol.github.io/assets/card.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#101a30">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/film/macro.webp" as="fetch" crossorigin media="(min-width: 600px)">
 <link rel="stylesheet" href="style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
 </head>
 <body>
 <a class="skip" href="#cybertron">Skip to the work</a>
+<canvas id="film" aria-hidden="true"></canvas>
 <header class="bar">
   <a class="name" href="#top">Rutik Pol</a>
-  <nav aria-label="Main"><a href="#cybertron">Work</a><a href="#more">More</a><a href="#writing">Writing</a></nav>
-  <div class="out"><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></div>
+  <nav aria-label="Main"><a href="#projects">Projects</a><a href="#writing">Writing</a><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
 </header>
-<div class="hero" id="top">
-  <canvas id="signal" aria-hidden="true"></canvas>
-  <h1>I build AI systems and the machines under them.</h1>
-  <p class="lede">Model serving, agents, GPUs and backends. I'm Rutik Pol, and I work at Delta Exchange.</p>
-  <a class="pill" href="#cybertron">See the work</a>
-</div>
-<main>
-<section id="cybertron" class="work">
-  <div class="say">
-    <h2>Cybertron</h2>
-    <p class="lede">A CPU server for BERT-style models that says no at once.</p>
-    <p>A fixed pool of slots runs the work through OpenVINO. When every slot is busy, the next request gets a 429 at once and can go elsewhere, so nobody waits in a hidden queue. On my bench machine, FP16 ran 1.9 times faster than FP32 with 390 MB less memory.</p>
-    <div class="acts"><button class="pill" type="button" aria-expanded="false" aria-controls="cybertron-demo">Try it</button><a class="quiet" href="https://github.com/rppol/cybertron">Code</a> <a class="quiet" href="https://github.com/rppol/cybertron/blob/main/docs/tuning.md">Measurements</a></div>
+<nav class="dock" aria-label="Projects on this page">
+  <a href="#cybertron"><img src="assets/icon/cybertron.webp" width="44" height="44" alt=""><span>Cybertron</span></a>
+  <a href="#lora"><img src="assets/icon/lora.webp" width="44" height="44" alt=""><span>LORA</span></a>
+  <a href="#lazarus"><img src="assets/icon/lazarus.webp" width="44" height="44" alt=""><span>Lazarus</span></a>
+  <a href="#mention"><img src="assets/icon/mention.webp" width="44" height="44" alt=""><span>claude-tag-poc</span></a>
+  <a href="#atrium"><img src="assets/icon/atrium.webp" width="44" height="44" alt=""><span>Atrium</span></a>
+  <a href="#albert"><img src="assets/icon/albert.webp" width="44" height="44" alt=""><span>alBERT</span></a>
+</nav>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <div class="copy"><h1>I build AI systems and the machines under them.</h1>
+    <p class="lede">Model serving, agents, GPUs and backends. I'm Rutik Pol, and I work at Delta Exchange.</p>
+    <a class="pill" href="#cybertron">See the work</a></div>
   </div>
-  <div class="stage">
-    <img class="art" src="assets/art/cybertron.webp" width="1600" height="960" alt="Streams of text gather into seven lanes, pass through a chip and leave in order" loading="eager">
-    <div class="demo" id="cybertron-demo" hidden>
-      <p class="note">Add clients until it refuses, then switch to FP16. It runs at quarter speed, with the latencies I measured for DistilBERT on an Apple M5.</p>
+</section>
+<main>
+<section class="scene" id="cybertron" aria-labelledby="cybertron-name">
+  <div class="pin">
+    <img class="still" src="assets/pic/cybertron.webp" width="1600" height="900" alt="A processor taken apart: metal lid, silicon die with seven lanes, circuit board and gold pins" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2 id="cybertron-name">Cybertron</h2><p class="lede">A CPU server for BERT-style models that says no at once.</p></div>
+      <div class="beat"><h3>Every slot busy? You hear it at once.</h3><p>A fixed pool of slots runs the work through OpenVINO. When all of them are busy, the next request gets a 429 and can go elsewhere, so nobody waits in a hidden queue.</p></div>
+      <div class="beat"><h3>FP16 ran 1.9 times faster.</h3><p>On my bench machine, FP16 beat FP32 by that much and used 390 MB less memory.</p>
+        <div class="acts"><button class="pill" type="button" data-open="cybertron-demo">Try it</button><a class="quiet" href="https://github.com/rppol/cybertron">Code</a> <a class="quiet" href="https://github.com/rppol/cybertron/blob/main/docs/tuning.md">Measurements</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="lora" aria-labelledby="lora-name">
+  <div class="pin">
+    <img class="still" src="assets/pic/lora.webp" width="1600" height="900" alt="A phone showing the LORA home screen" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2 id="lora-name">LORA</h2><p class="lede">Learn Often, Recall Always.</p></div>
+      <div class="beat"><h3>A daily app for engineers.</h3><p>It has 23,000 interview questions, spaced repetition and a full reader. There is no framework and no server, and it works offline on Android.</p></div>
+      <div class="beat"><h3>1,268 short animations.</h3><p>Each one shows an idea moving, step by step, next to the text that explains it.</p>
+        <div class="acts"><button class="pill" type="button" data-open="lora-demo">Try it</button><a class="quiet" href="https://rppol.github.io/lora-the-explorer/">Open LORA</a> <a class="quiet" href="https://github.com/rppol/lora-the-explorer">Code</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="lazarus" aria-labelledby="lazarus-name">
+  <div class="pin">
+    <img class="still" src="assets/pic/lazarus.webp" width="1600" height="900" alt="A field of copper pins bursting into dust around one intact cube" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2 id="lazarus-name">Lazarus</h2><p class="lede">Kill the GPU job, keep the work.</p></div>
+      <div class="beat"><h3>The process is gone. Its bytes are not.</h3><p>Lazarus checkpoints a running Metal job, so you can kill the process and resume it in a new one.</p></div>
+      <div class="beat"><h3>It comes back bit-identical.</h3><p>The core is 72 lines, and the notes compare it with CRIU and CUDA checkpoints on Linux.</p>
+        <div class="acts"><button class="pill" type="button" data-open="lazarus-demo">Try it</button><a class="quiet" href="https://rppol.github.io/lazarus/">Run it on your GPU</a> <a class="quiet" href="https://github.com/rppol/lazarus">Code</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="mention" aria-labelledby="mention-name">
+  <div class="pin">
+    <img class="still" src="assets/pic/mention.webp" width="1600" height="900" alt="Five identical glass speech bubbles standing in a queue" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2 id="mention-name">claude-tag-poc</h2><p class="lede">Three seconds to say "got it".</p></div>
+      <div class="beat"><h3>Too slow, and the event comes again.</h3><p>Mention a bot in Slack and it has three seconds to acknowledge. After that, Slack sends the same event again, and a naive bot answers twice.</p></div>
+      <div class="beat"><h3>One question, one answer.</h3><p>A durable queue, leases, crash recovery and deduplication turn the copies back into one job.</p>
+        <div class="acts"><button class="pill" type="button" data-open="mention-demo">Try it</button><a class="quiet" href="https://rppol.github.io/claude-tag-poc/">Simulator</a> <a class="quiet" href="https://github.com/rppol/claude-tag-poc">Code</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="atrium" aria-labelledby="atrium-name">
+  <div class="pin">
+    <img class="still" src="assets/pic/atrium.webp" width="1600" height="900" alt="A model of a furnished living room seen from above" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2 id="atrium-name">Atrium</h2><p class="lede">The agents propose. Geometry decides.</p></div>
+      <div class="beat"><h3>465 real product listings, one real floor plan.</h3><p>A team of agents furnishes the room piece by piece, from furniture you can buy.</p></div>
+      <div class="beat"><h3>Every piece is measured.</h3><p>A geometry engine checks each suggestion, down to the route through the front door, and its verdict is final.</p>
+        <div class="acts"><button class="pill" type="button" data-open="atrium-demo">Try it</button><a class="quiet" href="https://rppol.github.io/atrium/">Plan a room in 3D</a> <a class="quiet" href="https://github.com/rppol/atrium">Code</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="albert" aria-labelledby="albert-name">
+  <div class="pin">
+    <img class="still" src="assets/pic/albert.webp" width="1600" height="900" alt="Six tiles with the words will it rain in Pune tomorrow, linked by glowing arcs" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2 id="albert-name">alBERT</h2><p class="lede">What did you mean by that?</p></div>
+      <div class="beat"><h3>Words make sense together.</h3><p>alBERT is BERT fine-tuned to work out what a sentence asks for, then deployed on AWS.</p></div>
+      <div class="beat"><h3>99.5% on the validation set.</h3><p>It got there after two epochs. The version on this page is a much smaller model trained on the same data.</p>
+        <div class="acts"><button class="pill" type="button" data-open="albert-demo">Try it</button><a class="quiet" href="https://github.com/rppol/alBERT">Code</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="projects">
+  <h2>All nine projects</h2>
+  <ul class="grid">
+    <li><a class="shot" href="#cybertron" tabindex="-1" aria-hidden="true"><img src="assets/pic/cybertron.webp" width="1600" height="900" alt="" loading="lazy"></a><h3>Cybertron</h3><p>A CPU server for BERT-style models that says no at once.</p><div class="acts"><button class="quiet" type="button" data-open="cybertron-demo">Try it</button><a class="quiet" href="https://github.com/rppol/cybertron">Code</a> <a class="quiet" href="https://github.com/rppol/cybertron/blob/main/docs/tuning.md">Measurements</a></div></li>
+    <li><a class="shot" href="#lora" tabindex="-1" aria-hidden="true"><img src="assets/pic/lora.webp" width="1600" height="900" alt="" loading="lazy"></a><h3>LORA</h3><p>Learn Often, Recall Always.</p><div class="acts"><button class="quiet" type="button" data-open="lora-demo">Try it</button><a class="quiet" href="https://rppol.github.io/lora-the-explorer/">Open LORA</a> <a class="quiet" href="https://github.com/rppol/lora-the-explorer">Code</a></div></li>
+    <li><a class="shot" href="#lazarus" tabindex="-1" aria-hidden="true"><img src="assets/pic/lazarus.webp" width="1600" height="900" alt="" loading="lazy"></a><h3>Lazarus</h3><p>Kill the GPU job, keep the work.</p><div class="acts"><button class="quiet" type="button" data-open="lazarus-demo">Try it</button><a class="quiet" href="https://rppol.github.io/lazarus/">Run it on your GPU</a> <a class="quiet" href="https://github.com/rppol/lazarus">Code</a></div></li>
+    <li><a class="shot" href="#mention" tabindex="-1" aria-hidden="true"><img src="assets/pic/mention.webp" width="1600" height="900" alt="" loading="lazy"></a><h3>claude-tag-poc</h3><p>Three seconds to say "got it".</p><div class="acts"><button class="quiet" type="button" data-open="mention-demo">Try it</button><a class="quiet" href="https://rppol.github.io/claude-tag-poc/">Simulator</a> <a class="quiet" href="https://github.com/rppol/claude-tag-poc">Code</a></div></li>
+    <li><a class="shot" href="#atrium" tabindex="-1" aria-hidden="true"><img src="assets/pic/atrium.webp" width="1600" height="900" alt="" loading="lazy"></a><h3>Atrium</h3><p>The agents propose. Geometry decides.</p><div class="acts"><button class="quiet" type="button" data-open="atrium-demo">Try it</button><a class="quiet" href="https://rppol.github.io/atrium/">Plan a room in 3D</a> <a class="quiet" href="https://github.com/rppol/atrium">Code</a></div></li>
+    <li><a class="shot" href="#albert" tabindex="-1" aria-hidden="true"><img src="assets/pic/albert.webp" width="1600" height="900" alt="" loading="lazy"></a><h3>alBERT</h3><p>What did you mean by that?</p><div class="acts"><button class="quiet" type="button" data-open="albert-demo">Try it</button><a class="quiet" href="https://github.com/rppol/alBERT">Code</a></div></li>
+    <li><a class="shot" href="https://rppol.github.io/harbinger/" tabindex="-1" aria-hidden="true"><img src="assets/pic/more-harbinger.webp" width="1000" height="750" alt="A brass compass filled with coffee beans" loading="lazy"></a><h3>Harbinger</h3><p>Commodity signals from news. The model finds cited claims, and plain arithmetic makes the signal.</p><div class="acts"><a class="quiet" href="https://rppol.github.io/harbinger/">Open</a> <a class="quiet" href="https://github.com/rppol/harbinger">Code</a></div></li>
+    <li><a class="shot" href="https://rppol.github.io/galen/" tabindex="-1" aria-hidden="true"><img src="assets/pic/more-galen.webp" width="1000" height="750" alt="A glass capsule with an open book inside" loading="lazy"></a><h3>Galen</h3><p>The design of a clinical evidence platform, where every number traces back to its source.</p><div class="acts"><a class="quiet" href="https://rppol.github.io/galen/">Read</a> <a class="quiet" href="https://github.com/rppol/galen">Code</a></div></li>
+    <li><a class="shot" href="https://github.com/rppol/hyperdrive" tabindex="-1" aria-hidden="true"><img src="assets/pic/more-hyperdrive.webp" width="1000" height="750" alt="A small yellow taxi on top of a graphics card" loading="lazy"></a><h3>Hyperdrive</h3><p>Machine learning that stays on the GPU, from raw data to serving.</p><div class="acts"><a class="quiet" href="https://github.com/rppol/hyperdrive">Code</a></div></li>
+  </ul>
+</section>
+<section class="after" id="writing">
+  <h2>Writing</h2>
+  <ul class="posts">
+    <li><a href="https://rppol.medium.com/stop-wasting-your-gpus-a-guide-to-high-density-deployments-in-kubernetes-32383dd48984"><img src="assets/pic/write-gpus.webp" width="1000" height="750" alt="A graphics card packed with coloured glass blocks" loading="lazy"><span><b>Stop wasting your GPUs</b><span>Packing many small models onto each GPU in Kubernetes</span><time>2025</time></span></a></li>
+    <li><a href="https://rppol.medium.com/distributed-rate-limiting-with-bucket4j-redis-sqs-efbb9929c28a"><img src="assets/pic/write-rate.webp" width="1000" height="750" alt="Glass tokens dropping into a steel bucket" loading="lazy"><span><b>Distributed rate limiting</b><span>With Bucket4j, Redis and SQS</span><time>2024</time></span></a></li>
+    <li><a href="https://rppol.medium.com/accelerating-mlops-with-the-power-of-gpus-f28be3ff56e1"><img src="assets/pic/write-mlops.webp" width="1000" height="750" alt="A small assembly line around a processor" loading="lazy"><span><b>Accelerating MLOps with GPUs</b><span>RAPIDS, Dask, XGBoost and Triton</span><time>2021</time></span></a></li>
+    <li><a href="http://www.ijctjournal.org/volume8/issue1/ijct-v8i1p3.pdf"><img src="assets/pic/write-storage.webp" width="1000" height="750" alt="Server cabinets with a stethoscope" loading="lazy"><span><b>Monitoring storage on supercomputers</b><span>A survey paper, International Journal of Computer Techniques</span><time>2021</time></span></a></li>
+  </ul>
+</section>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="https://rppol.medium.com">Medium</a></p><p class="credit">The product pictures are generated illustrations. The LORA screens and clips are real.</p></footer>
+<dialog id="cybertron-demo" aria-labelledby="cybertron-try">
+  <header><h2 id="cybertron-try">Cybertron</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <p class="note">Add clients until it refuses, then switch to FP16. It runs at quarter speed, with the latencies I measured for DistilBERT on an Apple M5.</p>
       <div class="machine">
     <canvas id="pool" role="img" aria-label="Requests enter a pool of seven slots. When all are busy, new requests bounce off with a 429."></canvas>
     <div class="controls">
@@ -49,37 +143,15 @@
       <p class="count"><b id="served">0</b> answered <b id="refused">0</b> refused</p>
     </div>
   </div>
-    </div>
-  </div>
-</section>
-
-<section id="lora" class="work">
-  <div class="say">
-    <h2>LORA</h2>
-    <p class="lede">Learn Often, Recall Always.</p>
-    <p>A daily app for engineers: 23,000 interview questions, spaced repetition, a full reader and 1,268 short animations. No framework and no server, and it works offline on Android.</p>
-    <div class="acts"><button class="pill" type="button" aria-expanded="false" aria-controls="lora-demo">Try it</button><a class="quiet" href="https://rppol.github.io/lora-the-explorer/">Open LORA</a> <a class="quiet" href="https://github.com/rppol/lora-the-explorer">Code</a></div>
-  </div>
-  <div class="stage">
-    <img class="art" src="assets/art/lora.webp" width="1600" height="960" alt="Memory curves that fall more slowly after each review" loading="lazy">
-    <div class="demo" id="lora-demo" hidden>
-      <p class="note">Three real questions from the app.</p>
+</dialog>
+<dialog id="lora-demo" aria-labelledby="lora-try">
+  <header><h2 id="lora-try">LORA</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <p class="note">Three real questions from the app.</p>
       <div class="machine" id="quiz" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
-<section id="lazarus" class="work">
-  <div class="say">
-    <h2>Lazarus</h2>
-    <p class="lede">Kill the GPU job, keep the work.</p>
-    <p>Checkpoint a running Metal job, kill the process, and resume it in a new one with bit-identical results. The core is 72 lines, and the notes compare it with CRIU and CUDA checkpoints on Linux.</p>
-    <div class="acts"><button class="pill" type="button" aria-expanded="false" aria-controls="lazarus-demo">Try it</button><a class="quiet" href="https://rppol.github.io/lazarus/">Run it on your GPU</a> <a class="quiet" href="https://github.com/rppol/lazarus">Code</a></div>
-  </div>
-  <div class="stage">
-    <img class="art" src="assets/art/lazarus.webp" width="1600" height="960" alt="Contour lines that dissolve into dust and then continue" loading="lazy">
-    <div class="demo" id="lazarus-demo" hidden>
-      <p class="note">Two copies start from one seed. Kill the right one, bring it back, and compare the bytes. This version runs in JavaScript.</p>
+</dialog>
+<dialog id="lazarus-demo" aria-labelledby="lazarus-try">
+  <header><h2 id="lazarus-try">Lazarus</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <p class="note">Two copies start from one seed. Kill the right one, bring it back, and compare the bytes. This version runs in JavaScript.</p>
       <div class="machine">
     <div class="twins">
       <figure><canvas id="ref" width="150" height="150" role="img" aria-label="The copy that never stops"></canvas><figcaption>Never stopped<code id="refSum"></code></figcaption></figure>
@@ -87,21 +159,10 @@
     </div>
     <div class="controls"><button class="act" id="kill">Kill it</button><p id="snapNote" aria-live="polite"></p></div>
   </div>
-    </div>
-  </div>
-</section>
-
-<section id="mention" class="work">
-  <div class="say">
-    <h2>claude-tag-poc</h2>
-    <p class="lede">Three seconds to say "got it".</p>
-    <p>Mention a bot in Slack and it has three seconds to acknowledge, or the event comes again. A durable queue, leases, crash recovery and deduplication turn that deadline into one question and one answer.</p>
-    <div class="acts"><button class="pill" type="button" aria-expanded="false" aria-controls="mention-demo">Try it</button><a class="quiet" href="https://rppol.github.io/claude-tag-poc/">Simulator</a> <a class="quiet" href="https://github.com/rppol/claude-tag-poc">Code</a></div>
-  </div>
-  <div class="stage">
-    <img class="art" src="assets/art/mention.webp" width="1600" height="960" alt="One line splits into many threads and comes back as one" loading="lazy">
-    <div class="demo" id="mention-demo" hidden>
-      <p class="note">Try it without the queue, then with it, and crash the worker halfway. Time runs at double speed.</p>
+</dialog>
+<dialog id="mention-demo" aria-labelledby="mention-try">
+  <header><h2 id="mention-try">claude-tag-poc</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <p class="note">Try it without the queue, then with it, and crash the worker halfway. Time runs at double speed.</p>
       <div class="machine bot">
     <div class="lanes" id="lanes" aria-hidden="true"></div>
     <div class="thread" id="thread" aria-live="polite" aria-label="Chat thread"></div>
@@ -110,69 +171,24 @@
       <button class="act" id="ask">Mention the bot</button><button class="act quiet" id="crash" disabled>Crash the worker</button>
     </div>
   </div>
-    </div>
-  </div>
-</section>
-
-<section id="atrium" class="work">
-  <div class="say">
-    <h2>Atrium</h2>
-    <p class="lede">The agents propose. Geometry decides.</p>
-    <p>A team of agents furnishes a real floor plan from 465 real product listings. A geometry engine measures every suggestion, down to the route through the front door, and its verdict is final.</p>
-    <div class="acts"><button class="pill" type="button" aria-expanded="false" aria-controls="atrium-demo">Try it</button><a class="quiet" href="https://rppol.github.io/atrium/">Plan a room in 3D</a> <a class="quiet" href="https://github.com/rppol/atrium">Code</a></div>
-  </div>
-  <div class="stage">
-    <img class="art" src="assets/art/atrium.webp" width="1600" height="960" alt="Line drawing of a room with a sofa, a table, a lamp and its measurements" loading="lazy">
-    <div class="demo" id="atrium-demo" hidden>
-      <p class="note">Drag the furniture, or select a piece and use the arrow keys, until every rule passes. The distances come from the engine.</p>
+</dialog>
+<dialog id="atrium-demo" aria-labelledby="atrium-try">
+  <header><h2 id="atrium-try">Atrium</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <p class="note">Drag the furniture, or select a piece and use the arrow keys, until every rule passes. The distances come from the engine.</p>
       <div class="machine">
     <svg id="plan" viewBox="-14 -14 448 368" role="group" aria-label="Floor plan"></svg>
     <ul id="verdict" aria-live="polite"></ul>
   </div>
-    </div>
-  </div>
-</section>
-
-<section id="albert" class="work">
-  <div class="say">
-    <h2>alBERT</h2>
-    <p class="lede">What did you mean by that?</p>
-    <p>BERT fine-tuned to work out what a sentence asks for, then deployed on AWS. It reached 99.5% on the validation set after two epochs.</p>
-    <div class="acts"><button class="pill" type="button" aria-expanded="false" aria-controls="albert-demo">Try it</button><a class="quiet" href="https://github.com/rppol/alBERT">Code</a></div>
-  </div>
-  <div class="stage">
-    <img class="art" src="assets/art/albert.webp" width="1600" height="960" alt="Arcs between the words of the sentence: will it rain in Pune tomorrow" loading="lazy">
-    <div class="demo" id="albert-demo" hidden>
-      <p class="note">BERT is too heavy for this page, so this is a small word-counting model trained on the same data. It gets 668 of 700 test sentences right.</p>
+</dialog>
+<dialog id="albert-demo" aria-labelledby="albert-try">
+  <header><h2 id="albert-try">alBERT</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <p class="note">BERT is too heavy for this page, so this is a small word-counting model trained on the same data. It gets 668 of 700 test sentences right.</p>
       <div class="machine">
     <label class="ask">Type a request<input id="say" type="text" autocomplete="off" spellcheck="false" maxlength="140" value="book a table for four tonight"></label>
     <div class="tries" id="tries"></div>
     <div id="bars" aria-live="polite"></div>
   </div>
-    </div>
-  </div>
-</section>
-
-<section id="more" class="lists">
-  <h2>More</h2>
-  <ul class="list">
-    <li><a href="https://rppol.github.io/harbinger/">Harbinger</a><span>Commodity signals from news. The model finds cited claims, and plain arithmetic makes the signal</span><a href="https://github.com/rppol/harbinger">Code</a></li>
-    <li><a href="https://rppol.github.io/galen/">Galen</a><span>The design of a clinical evidence platform, where every number traces back to its source</span><a href="https://github.com/rppol/galen">Code</a></li>
-    <li><a href="https://github.com/rppol/hyperdrive">Hyperdrive</a><span>Machine learning that stays on the GPU, from raw data to serving</span><a href="https://github.com/rppol/hyperdrive">Code</a></li>
-  </ul>
-</section>
-
-<section id="writing" class="lists">
-  <h2>Writing</h2>
-  <ul class="list">
-    <li><a href="https://rppol.medium.com/stop-wasting-your-gpus-a-guide-to-high-density-deployments-in-kubernetes-32383dd48984">Stop wasting your GPUs</a><span>Packing many small models onto each GPU in Kubernetes</span><time>2025</time></li>
-    <li><a href="https://rppol.medium.com/distributed-rate-limiting-with-bucket4j-redis-sqs-efbb9929c28a">Distributed rate limiting</a><span>With Bucket4j, Redis and SQS</span><time>2024</time></li>
-    <li><a href="https://rppol.medium.com/accelerating-mlops-with-the-power-of-gpus-f28be3ff56e1">Accelerating MLOps with GPUs</a><span>RAPIDS, Dask, XGBoost and Triton, with <a href="https://github.com/rppol/hyperdrive">the code</a></span><time>2021</time></li>
-    <li><a href="http://www.ijctjournal.org/volume8/issue1/ijct-v8i1p3.pdf">Monitoring storage on supercomputers</a><span>A survey paper, International Journal of Computer Techniques</span><time>2021</time></li>
-  </ul>
-</section>
-</main>
-<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="https://rppol.medium.com">Medium</a></p></footer>
+</dialog>
 <script src="main.js" type="module"></script>
 </body>
 </html>

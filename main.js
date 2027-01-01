@@ -1,3 +1,5 @@
+import { film } from "./film.js";
+
 const $ = (s) => document.querySelector(s), still = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), json = (f) => fetch(f).then((r) => r.json());
 
@@ -19,35 +21,27 @@ function pick(group, fn) {
   });
 }
 
-/* The signal behind the first line: one curve, seen many times with a small shift. */
-function signal() {
-  const cv = $("#signal"), g = cv.getContext("2d"), N = 34; let W, H, t = 0;
-  const size = () => { const d = Math.min(2, devicePixelRatio); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); draw(0); };
-  function draw(dt) {
-    t += dt * 0.12; g.clearRect(0, 0, W, H);
-    const fade = g.createLinearGradient(0, 0, W, 0); for (const [p, a] of [[0, 0], [0.18, 1], [0.82, 1], [1, 0]]) fade.addColorStop(p, `rgba(212,175,106,${a})`);
-    g.strokeStyle = fade; g.lineWidth = 1;
-    for (let k = 0; k < N; k++) {
-      const q = k / (N - 1); g.globalAlpha = 0.1 + 0.34 * (1 - Math.abs(2 * q - 1)); g.beginPath();
-      for (let i = 0; i <= 90; i++) { const u = i / 90, e = Math.sin(Math.PI * u) ** 1.3, y = H * 0.84 + (q - 0.5) * H * 0.2 * (0.12 + e) * Math.cos(5.2 * u + t) + H * 0.05 * e * Math.sin(8.5 * u + q * 2.2 - t * 1.6); i ? g.lineTo(u * W, y) : g.moveTo(0, y); }
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-  }
-  size(); addEventListener("resize", size); if (!still.matches) whileSeen(cv, draw);
-}
-
-/* "Try it" swaps the picture for the working version. */
-function covers() {
-  for (const w of document.querySelectorAll(".work")) {
-    const b = w.querySelector(".pill"), art = w.querySelector(".art"), demo = w.querySelector(".demo");
-    b.addEventListener("click", () => {
-      const open = demo.hidden; demo.hidden = !open; art.hidden = open; b.setAttribute("aria-expanded", open); b.textContent = open ? "Close" : "Try it";
-      if (!open) return;
-      dispatchEvent(new Event("resize"));
-      if (demo.getBoundingClientRect().bottom > innerHeight) demo.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" });
+/* The film: one canvas behind the page. Without WebGL 2, or with reduced motion, the page shows still pictures. */
+function show() {
+  const root = document.documentElement; if (!root.classList.contains("film")) return;
+  const scenes = [...document.querySelectorAll(".scene")], dock = $(".dock"), tabs = [...dock.children], RANGES = [[-9, 0.3], [0.34, 0.63], [0.68, 1.12]];
+  const beats = scenes.map((s) => [...s.querySelectorAll(".beat")]), hero = $(".hero .copy"); let now = -1;
+  const put = (el, a, y) => { el.style.opacity = a; el.style.transform = `translateY(${y}px)`; el.style.pointerEvents = a > 0.5 ? "" : "none"; };
+  const made = film($("#film"), scenes, (ps, i) => {
+    const h = clamp(ps[0] / 0.42, 0, 1); put(hero, 1 - h, -h * 60);
+    for (let k = Math.max(1, i - 1); k <= Math.min(ps.length - 1, i + 1); k++) beats[k].forEach((el, n) => {
+      const [a, b] = RANGES[n], p = ps[k], into = clamp((p - a) / 0.05, 0, 1), gone = clamp((p - b + 0.05) / 0.05, 0, 1); put(el, into * (1 - gone), (1 - into) * 36 - gone * 36);
     });
-  }
+    const at = ps.at(-1) > 1.15 ? 0 : i; if (at !== now) { now = at; dock.classList.toggle("on", at > 0); tabs.forEach((t, n) => (n === at - 1 ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"))); }
+  });
+  if (!made) { root.classList.remove("film"); return; }
+  $("#film").addEventListener("webglcontextlost", () => root.classList.remove("film"));
+  // Links in a part that is not on the screen yet: bring that part up when it gets the focus.
+  beats.forEach((list, i) => list.forEach((el, n) => el.addEventListener("focusin", () => { if (+el.style.opacity < 0.5) scrollTo({ top: made.place(i, [0.1, 0.5, 0.85][n]) }); })));
+}
+function dialogs() {
+  for (const b of document.querySelectorAll("[data-open]")) b.addEventListener("click", () => { document.getElementById(b.dataset.open).showModal(); dispatchEvent(new Event("resize")); });
+  for (const d of document.querySelectorAll("dialog")) { d.querySelector(".close").addEventListener("click", () => d.close()); d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); }
 }
 
 /* Cybertron: clients, seven slots, and a 429 when all are busy. Four times slower than real life. */
@@ -66,7 +60,7 @@ function pool() {
   const ease = (t) => 1 - (1 - t) ** 3;
   function draw(dt) {
     const p = X(); g.clearRect(0, 0, W, H); g.font = `600 ${narrow ? 15 : 14}px Archivo, sans-serif`; g.textBaseline = "middle";
-    for (let i = 0; i < SLOTS; i++) box(p.a, sy(i) - 17, p.b - p.a, 34, "#1e2d4d", 10);
+    for (let i = 0; i < SLOTS; i++) box(p.a, sy(i) - 17, p.b - p.a, 34, "#232936", 10);
     clients.forEach((c, i) => {
       const w = (narrow ? 26 : 34) * c.len + 12; c.t -= dt;
       box(p.c - 9, cy(i) - 9, 18, 18, "#8d9ab4", 9);
@@ -83,19 +77,19 @@ function pool() {
         if (c.t <= 0) { slots[c.slot] = null; c.from = c.slot; c.slot = null; served++; c.s = "out"; c.t = FLY; }
       } else if (c.s === "out") {
         const k = ease(clamp(1 - c.t / FLY, 0, 1)); g.globalAlpha = 1 - k * k; box(p.b + 8 + (p.o - p.b - 40) * k, sy(c.from) - 11, narrow ? 34 : 40, 22, "#6fce80");
-        g.fillStyle = "#101a30"; g.fillText("200", p.b + (narrow ? 12 : 14) + (p.o - p.b - 40) * k, sy(c.from) + 1); g.globalAlpha = 1;
+        g.fillStyle = "#0a0c10"; g.fillText("200", p.b + (narrow ? 12 : 14) + (p.o - p.b - 40) * k, sy(c.from) + 1); g.globalAlpha = 1;
         if (c.t <= 0) { c.s = "wait"; c.t = 0.1; }
       }
     });
     drops = drops.filter((d) => {
       d.a += dt; d.vy += 700 * dt; d.x += d.vx * dt; d.y += d.vy * dt; g.globalAlpha = clamp(1.4 - d.a, 0, 1);
-      box(d.x, d.y - 11, Math.max(d.w, 38), 22, "#ff8a75"); g.fillStyle = "#101a30"; g.fillText("429", d.x + 5, d.y + 1); g.globalAlpha = 1; return d.y < H + 20;
+      box(d.x, d.y - 11, Math.max(d.w, 38), 22, "#ff8a75"); g.fillStyle = "#0a0c10"; g.fillText("429", d.x + 5, d.y + 1); g.globalAlpha = 1; return d.y < H + 20;
     });
     g.fillStyle = "#a3afc6"; const y = H - 22; g.textAlign = "left"; g.fillText(narrow ? "clients" : "clients", p.c - 12, y); g.textAlign = "center"; g.fillText("7 slots", (p.a + p.b) / 2, y); g.textAlign = "right"; g.fillText(narrow ? "" : "answers", p.o + 10, y); g.textAlign = "left";
     $("#served").textContent = served; $("#refused").textContent = refused;
   }
   $("#clients").addEventListener("input", (e) => { $("#clientsOut").textContent = e.target.value; setN(+e.target.value); });
-  pick($("#cybertron .pick"), (d) => { prec = d.p; });
+  pick($("#cybertron-demo .pick"), (d) => { prec = d.p; });
   size(); setN(+$("#clients").value); $("#clientsOut").textContent = clients.length; addEventListener("resize", size); whileSeen(cv, draw);
 }
 
@@ -189,7 +183,7 @@ function mention() {
     timer = requestAnimationFrame(tick);
   }
   ask.addEventListener("click", start); crash.addEventListener("click", () => run?.crash?.());
-  pick($("#mention .pick"), (d) => { queue = d.q === "1"; reset(); }); reset();
+  pick($("#mention-demo .pick"), (d) => { queue = d.q === "1"; reset(); }); reset();
 }
 
 /* The room, in centimetres. */
@@ -201,7 +195,7 @@ function room() {
   const mk = (t, a, to = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); to.append(e); return e; };
   mk("rect", { class: "floor", x: 0, y: 0, width: W, height: H });
   mk("path", { class: "door", d: `M0 ${DOOR.y} L${DOOR.r} ${DOOR.y} A${DOOR.r} ${DOOR.r} 0 0 0 0 ${DOOR.y - DOOR.r} Z` });
-  mk("line", { x1: 0, x2: 0, y1: DOOR.y - DOOR.r, y2: DOOR.y, stroke: "#16223c", "stroke-width": 7 });
+  mk("line", { x1: 0, x2: 0, y1: DOOR.y - DOOR.r, y2: DOOR.y, stroke: "#101217", "stroke-width": 7 });
   for (const p of P) {
     p.g = mk("g", { class: "piece", tabindex: 0, role: "button", "aria-label": p.id + ". Move with the arrow keys." });
     p.r = mk("rect", { width: p.w, height: p.h, rx: 4, class: "body" }, p.g);
@@ -256,4 +250,4 @@ async function intents() {
   input.addEventListener("input", run); run();
 }
 
-for (const f of [signal, covers, pool, quiz, snapshot, mention, room, intents]) Promise.resolve().then(f).catch((e) => console.error(f.name, e));
+for (const f of [show, dialogs, pool, quiz, snapshot, mention, room, intents]) Promise.resolve().then(f).catch((e) => console.error(f.name, e));
