@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atrium, by Rutik Pol</title>
+<meta name="description" content="A team of agents designs a room and picks real products. Python geometry decides whether each one fits the room and can get to it.">
+<meta property="og:title" content="Atrium, by Rutik Pol">
+<meta property="og:description" content="A team of agents designs a room and picks real products. Python geometry decides whether each one fits the room and can get to it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/atrium/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/atrium/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/atrium.webp" width="1600" height="900" alt="A model of a furnished living room seen from above">
+    <div class="copy"><h1>Atrium</h1>
+    <p class="lede">The agents propose a room. Geometry decides.</p>
+    <p class="made">Python, FastAPI, MCP, ChromaDB, Claude Code agents. Built by me in August 2026.</p>
+    <div class="acts"><a class="pill" href="https://rppol.github.io/atrium/">Plan a room in 3D</a><a class="quiet" href="https://github.com/rppol/atrium">Read the code</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="ask">
+  <div class="pin">
+    <img class="still" src="/assets/pic/atrium-ask.webp" width="1600" height="900" alt="A couple in an empty model room, then three glass agent figures with sofas, tables and a lamp floating around the room" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>You ask for a room and a budget.</h2><p>Say it in plain words. The intake agent asks what it still needs to know before anyone picks anything.</p></div>
+      <div class="beat"><h3>Agents bring real products to choose.</h3><p>A layout agent sizes the slots. 465 real marketplace listings are ranked by style match, reviews and price.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="fit">
+  <div class="pin">
+    <img class="still" src="/assets/pic/atrium-try.webp" width="1600" height="900" alt="A red sofa in front of the door lit red, then a grey sofa and coffee table in place lit green" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>They try a piece in the room.</h2><p>A sofa that blocks the door gets a red light and goes back.</p></div>
+      <div class="beat"><h3>No agent may say that it fits.</h3><p>Plain Python measures every piece and gap, and the agents have to accept the answer.</p></div>
+      <div class="beat"><h3>Pieces have to work together.</h3><p>The coffee table stays within reach of the sofa, and the walkway stays free.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="budget">
+  <div class="pin">
+    <img class="still" src="/assets/pic/atrium-budget.webp" width="1600" height="900" alt="The furnished room with sofa, lamp, coffee table and dining table" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>You get a room under budget.</h2><p>Four pieces pass every check. They cost 2,479 of the 8,000 SAR. The first run missed the coffee table. A later review found it.</p></div>
+      <div class="beat"><h3>Empty places come with a reason.</h3><p>No TV unit was shallow enough and there was no dining chair. It doesn't invent one to spend the money.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="route">
+  <div class="pin">
+    <img class="still" src="/assets/pic/atrium-route.webp" width="1600" height="900" alt="Two movers with a long sofa jammed at a bedroom door lit red" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Fitting the room isn't getting in.</h2><p>A second check walks the delivery route, door by door.</p></div>
+      <div class="beat"><h3>Carried on its side, it gets in.</h3><p>This 218 cm sofa reaches the living room through the 90 cm entrance.</p></div>
+      <div class="beat"><h3>The bedroom door stops it.</h3><p>No way of turning it passes 75 cm. The plan gives no door widths, so they're marked as assumed.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="listings">
+  <div class="pin">
+    <img class="still" src="/assets/pic/atrium-listings.webp" width="1600" height="900" alt="Hundreds of small parcels, more than half of them dimmed" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Real product listings are a mess.</h2><p>Metres and centimetres mix, one listing disagrees with itself, and a coffee table turns out to be a coffee machine.</p></div>
+      <div class="beat"><h3>Only 210 of 465 sizes hold up.</h3><p>The rest stay searchable, each flagged with why. A size that's missing is never a pass.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="argue">
+  <div class="pin">
+    <img class="still" src="/assets/pic/atrium-argue.webp" width="1600" height="900" alt="Two glass agent figures beside a dining table, a glass chair pulled out into the gap lit green" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>An agent proved the auditor wrong.</h2><p>The auditor called a dining slot too tight. The sourcing agent traced it to the sofa walkway rule.</p></div>
+      <div class="beat"><h3>A table needs 75 cm, not 90.</h3><p>That's room to pull out a chair. Both endpoints now pick the clearance by the piece's role.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>Measured</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">What</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Ground truth checks, no model involved</td><td>32 of 32 pass</td></tr>
+      <tr><td>Tests in the repo</td><td>419</td></tr>
+      <tr><td>Real listings in the catalogue</td><td>465, of which 210 can back a fit claim</td></tr>
+      <tr><td>Listings with no dimensions at all</td><td>154</td></tr>
+      <tr><td>First agent run, graded by a model judge</td><td>3.2 out of 5, verdict "revise"</td></tr>
+    </tbody>
+  </table></div>
+  <p>The first four are the repo's own counts. The judge graded one recorded run, on a real floor plan, before the fixes that followed it. <a href="https://github.com/rppol/atrium/blob/main/docs/demo-run.md">The whole run</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>A skipped rule isn't a pass</h3><p>The validator once skipped its own rules for real product IDs and passed a broken layout. An agent found it. Now an item with an unknown role makes the layout unverified.</p></li>
+    <li><h3>Two checks, two sizes</h3><p>Fit in the room uses the assembled size. The delivery route uses the carton size where the listing gives one, because flat packs travel as panels.</p></li>
+    <li><h3>Keep the judge away from arithmetic</h3><p>Whether a sofa passes a door has one answer, so tests decide it. A model only grades what needs judgement, and it has to quote evidence first.</p></li>
+    <li><h3>Let the reviewer attack the rules</h3><p>The auditor could only re-run the planner's checks, and a bedroom nobody could use got through. Now it reads the rule table and reports missing rules.</p></li>
+  </ul>
+</section>
+<section class="after" id="try">
+  <h2>Try it</h2>
+  <div class="bench" id="atrium-demo">
+  <p class="note">Drag the furniture, or select a piece and use the arrow keys, until every rule passes. The check runs here in your browser, with the distances the engine uses. The <a href="https://rppol.github.io/atrium/">live studio</a> replays recorded engine output.</p>
+      <div class="machine">
+    <svg id="plan" viewBox="-14 -14 448 368" role="group" aria-label="Floor plan"></svg>
+    <ul id="verdict" aria-live="polite"></ul>
+  </div>
+  </div>
+</section>
+<a class="next" href="/work/albert/"><img src="/assets/pic/albert.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>alBERT</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

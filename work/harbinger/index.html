@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbinger, by Rutik Pol</title>
+<meta name="description" content="Coffee market signals from news: the model quotes claims, code checks every quote, and plain arithmetic makes the number.">
+<meta property="og:title" content="Harbinger, by Rutik Pol">
+<meta property="og:description" content="Coffee market signals from news, with a quoted source under every claim.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/harbinger/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/harbinger/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/harbinger-hero.webp" width="1600" height="900" alt="A model coffee harbour: a brass robot reads at a desk, with an abacus, a pin board and a signal mast">
+    <div class="copy"><h1>Harbinger</h1>
+    <p class="lede">Coffee market signals from news, with a quoted source under every claim.</p>
+    <p class="made">Python, FastAPI, SQLite, Claude. Built by me in August 2026.</p>
+    <div class="acts"><a class="pill" href="https://rppol.github.io/harbinger/">Open the live site</a><a class="quiet" href="https://github.com/rppol/harbinger">Read the code</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="news">
+  <div class="pin">
+    <img class="still" src="/assets/pic/harbinger-news.webp" width="1600" height="900" alt="A brass sieve heaped with newspapers, and only four clippings in the tray below" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Coffee news hides in a flood.</h2><p>My prototype reads the GDELT news feed. In a week of it, that was 96,405 documents a day.</p></div>
+      <div class="beat"><h3>Plain rules leave about five a day.</h3><p>A coffee word in the title, a market word, and a blocklist for cafés and recipes. No model yet. 4.7 documents a day remain.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="proof">
+  <div class="pin">
+    <img class="still" src="/assets/pic/harbinger-proof.webp" width="1600" height="900" alt="A brass robot at a desk: one slip pinned with a thread to its newspaper, a crumpled one in a red tray" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>The model must quote its source.</h2><p>Claude reads a snippet and returns typed claims, each with a quote from it. It's told never to give a price direction.</p></div>
+      <div class="beat"><h3>The quote must be there, word for word.</h3><p>Code looks for the whole quote in the source, and for every number in it. If either is missing, the claim is dropped.</p></div>
+      <div class="beat"><h3>My first number check never ran.</h3><p>It ended in "or True", so it passed everything while my documents said it worked. Now a test feeds it a fake number.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="adding">
+  <div class="pin">
+    <img class="still" src="/assets/pic/harbinger-adding.webp" width="1600" height="900" alt="A brass abacus adding up, while the robot stands behind a red rope and only watches" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Arithmetic makes the number, not the model.</h2><p>Each claim counts by its size, how firmly the source says it, and how old it is. Policy news fades slowest.</p></div>
+      <div class="beat"><h3>Reprints count for a quarter.</h3><p>One wire story on many sites isn't many witnesses. The first copy counts fully, each later one a quarter.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="clocks">
+  <div class="pin">
+    <img class="still" src="/assets/pic/harbinger-clocks.webp" width="1600" height="900" alt="A pin board of dated slips under two brass clocks showing different times" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Every claim carries two clocks.</h2><p>One says when it happened. The other says when I could first have known it. You can't add the second one later.</p></div>
+      <div class="beat"><h3>Rewind, and later news disappears.</h3><p>Ask what was known on a date, and everything that arrived after it is hidden. A test checks that a backtest can't peek ahead.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="flag">
+  <div class="pin">
+    <img class="still" src="/assets/pic/harbinger-flag.webp" width="1600" height="900" alt="A harbour signal board with three brass dials, a measuring tube and a raised red flag" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>No evidence, so no number.</h2><p>When a signal has no claims, my site shows a dash instead of a value.</p></div>
+      <div class="beat"><h3>With claims, you can check why.</h3><p>Supply risk, price pressure and policy shock each trace back to the sentences under them.</p></div>
+      <div class="beat"><h3>My own stop test says no.</h3><p>I set a bar of 5 independent documents a day and measured 4.2. This is a working slice, not something to trade on.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>Measured</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">What</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Documents in the feed</td><td>96,405 a day</td></tr>
+      <tr><td>Coffee in the title</td><td>88.3 a day</td></tr>
+      <tr><td>Left after the market filter</td><td>4.7 a day</td></tr>
+      <tr><td>Documents, then distinct stories</td><td>33, then 29</td></tr>
+      <tr><td>Claims that passed both checks</td><td>13</td></tr>
+      <tr><td>Metered cost to extract 33 documents</td><td>$0.76</td></tr>
+    </tbody>
+  </table></div>
+  <p>About seven days of GDELT news, coffee only. The cost is what the tool metered. I ran it on a subscription. The prototype reads news only: satellite images, ship tracking, agents and the cost at scale are a design on paper. <a href="https://github.com/rppol/harbinger/blob/main/docs/EVIDENCE.md">What I tested, and what died</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>Extraction isn't prediction</h3><p>The model turns prose into claims and code turns claims into signals, so I can say why a number moved.</p></li>
+    <li><h3>Treat every document as hostile</h3><p>The extractor is asked only for structured claims, and a document that looks like it's giving orders gets zero weight.</p></li>
+    <li><h3>One SQLite file, no streaming engine</h3><p>The prototype needs dedup keys and two time columns, and SQLite gives both without a cluster to run.</p></li>
+  </ul>
+</section>
+<section class="after" id="try">
+  <h2>Try it</h2>
+  <p>On the <a href="https://rppol.github.io/harbinger/#/signals">live signals page</a>, drag the replay date back and watch claims drop out. Each row in the evidence list shows its quote and source.</p>
+</section>
+<a class="next" href="/work/galen/"><img src="/assets/pic/more-galen.webp" width="1000" height="750" alt="" loading="lazy"><span>Next project<b>Galen</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

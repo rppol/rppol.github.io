@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazarus, by Rutik Pol</title>
+<meta name="description" content="A GPU computation saved to disk, stopped, and resumed in a new process with the same bytes. Built on Metal on an Apple M3.">
+<meta property="og:title" content="Lazarus, by Rutik Pol">
+<meta property="og:description" content="Kill the GPU job, keep the work.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/lazarus/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/lazarus/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lazarus-run.webp" width="1600" height="900" alt="A graphics card with lit memory chips, cabled to an empty disk">
+    <div class="copy"><h1>Lazarus</h1>
+    <p class="lede">Kill the GPU job, keep the work.</p>
+    <p class="made">Objective-C, C, Metal. Built by me in August 2026.</p>
+    <div class="acts"><a class="pill" href="https://rppol.github.io/lazarus/">Run it on your GPU</a><a class="quiet" href="https://github.com/rppol/lazarus">Read the code</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="save">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lazarus-save.webp" width="1600" height="900" alt="The disk filled with the same lit blocks as the graphics card" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Save the work before it's lost.</h2><p>A killed GPU job normally starts from zero. My program pauses between two steps and writes what it has to disk.</p></div>
+      <div class="beat"><h3>On this chip, saving is a plain write.</h3><p>The CPU and GPU share memory on an Apple M3, so nothing has to be copied off a card first. The picture draws them apart.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="off">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lazarus-off.webp" width="1600" height="900" alt="The graphics card is dark while the blocks on the disk still glow" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>The process goes. The bytes stay.</h2><p>The step count and the data are safe in a file. In my test the process exits after the save, and a new one carries on. I haven't tested a power cut.</p></div>
+      <div class="beat"><h3>The links to the GPU die.</h3><p>Handles are only good inside one process. Creating one Metal device added 45 Mach ports, and no file can bring those back.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="back">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lazarus-back.webp" width="1600" height="900" alt="The graphics card lit again, with the disk still holding its blocks" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Starting over is the slow way.</h2><p>Without the file, I'd have to compute the first 1,000 steps again. On my M3 that's 562.7 ms.</p></div>
+      <div class="beat"><h3>The saved work comes back at once.</h3><p>Loading 8 MiB from disk took 8.8 ms. Then it goes on from step 1,000.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="proof">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lazarus-proof.webp" width="1600" height="900" alt="Two graphics cards side by side, both fully lit" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>It ends exactly like the original.</h2><p>One run does 2,000 steps. Another stops at 1,000 and a new process finishes it. Both print the same checksum.</p></div>
+      <div class="beat"><h3>A virtual GPU gives the same result.</h3><p>GitHub's macOS runners report an Apple Paravirtual device. Through a hypervisor, it produced the same checksum as my M3.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="space">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lazarus-space.webp" width="1600" height="900" alt="A model warehouse of empty shelves with one small lit shelf" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>A process is mostly empty space.</h2><p>I walked one live process. 409 GiB of its addresses had no memory behind them.</p></div>
+      <div class="beat"><h3>Only 85 MiB is worth saving.</h3><p>6.1 GiB more can be mapped again, mostly Apple's system libraries. The private, writable rest is the real state.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="boot">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lazarus-boot.webp" width="1600" height="900" alt="A small figure holds a note in front of a shelf where the glowing box has moved" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>One kind of snapshot expires at restart.</h2><p>My CPU demo notes where Apple's system libraries sit. macOS picks that place again at every boot.</p></div>
+      <div class="beat"><h3>An old snapshot is refused.</h3><p>It compares the note with today's address and exits with code 2. The test fakes a restart by changing the note.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>Measured</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">What</th><th scope="col">Size</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><td>fork() of a process</td><td>16 MiB</td><td>0.23 ms, no bytes copied</td></tr>
+      <tr><td>CPU save, with fsync</td><td>16 MiB</td><td>31.43 ms</td></tr>
+      <tr><td>CPU restore</td><td>16 MiB</td><td>2.54 ms</td></tr>
+      <tr><td>GPU save to disk</td><td>8 MiB</td><td>5.36 ms</td></tr>
+      <tr><td>GPU restore</td><td>8 MiB</td><td>8.80 ms</td></tr>
+      <tr><td>Shader pipeline, compiled</td><td>one kernel</td><td>80.40 ms</td></tr>
+      <tr><td>Shader pipeline, from an archive</td><td>13 KB</td><td>0.57 ms</td></tr>
+      <tr><td>Restore with read and copy</td><td>256 MiB</td><td>130.67 ms</td></tr>
+      <tr><td>Restore with Metal's IO queue</td><td>256 MiB</td><td>78.36 ms</td></tr>
+    </tbody>
+  </table></div>
+  <p>Apple M3, 16 GB, macOS 26.6.1. The 256 MiB reads came from a warm page cache, so they time the copy and leave out the SSD. I had no NVIDIA GPU: the Linux and CUDA numbers in my notes are cited, not run. One write-up they cite reports about 50 seconds for a vLLM cold start and 2.25 seconds to restore a 9 GiB checkpoint. <a href="https://github.com/rppol/lazarus/blob/main/NUANCES.md">All the measurements</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>Save only at a boundary</h3><p>Metal has no checkpoint call and can't pause a running kernel. So the program saves after a command buffer has finished.</p></li>
+    <li><h3>Refuse rather than guess</h3><p>In my demo, a dead pointer could read garbage with no error at all. That's why a snapshot from another boot is turned away.</p></li>
+    <li><h3>Strict math in the shader</h3><p>Metal's fast math can round differently. With the safe mode, set in the longer version in deep/, the CPU and the GPU agree bit for bit, so one can check the other.</p></li>
+    <li><h3>Test that it fails, not how</h3><p>My first test expected a crash and failed in CI, where the dead pointer read garbage. Now it asserts only that the handle is unusable.</p></li>
+  </ul>
+</section>
+<section class="after" id="try">
+  <h2>Try it</h2>
+  <div class="bench" id="lazarus-demo">
+  <p class="note">Two copies start from one seed. Kill the right one, bring it back, and compare the bytes. This version runs in JavaScript.</p>
+      <div class="machine">
+    <div class="twins">
+      <figure><canvas id="ref" width="150" height="150" role="img" aria-label="The copy that never stops"></canvas><figcaption>Never stopped<code id="refSum"></code></figcaption></figure>
+      <figure><canvas id="job" width="150" height="150" role="img" aria-label="The copy you can kill"></canvas><figcaption><span id="jobState">Running</span><code id="jobSum"></code></figcaption></figure>
+    </div>
+    <div class="controls"><button class="act" id="kill">Kill it</button><p id="snapNote" aria-live="polite"></p></div>
+  </div>
+  </div>
+  <p style="margin-top:1.25rem">The <a href="https://rppol.github.io/lazarus/">live demo</a> does this with WebGPU on your own GPU.</p>
+</section>
+<a class="next" href="/work/mention/"><img src="/assets/pic/mention.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>claude-tag-poc</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

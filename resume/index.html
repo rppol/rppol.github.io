@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutik Pol, résumé</title>
+<meta name="description" content="Rutik Pol: model serving, agents, GPUs and backends.">
+<meta property="og:title" content="Rutik Pol, résumé">
+<meta property="og:description" content="Model serving, agents, GPUs and backends.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/resume/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<main id="main" class="paper">
+  <h1>Rutik Pol</h1>
+  <p class="lede">AI architect. I build systems end to end: GPUs, DevOps, fine-tuning, inference, MLOps, backends and agents.</p>
+  <p><a href="https://www.linkedin.com/in/rutikpol/">linkedin.com/in/rutikpol</a><br><a href="https://github.com/rppol">github.com/rppol</a><br><a href="https://rppol.github.io/">rppol.github.io</a></p>
+  <h2>Experience</h2>
+  <ol class="cv">
+    <li><h3>Delta Exchange</h3><p>AI systems<br>Now</p></li>
+    <li><h3>Finfactor</h3><p>Senior software engineer, AI<br>From March 2025</p><ul><li>Moved models off the GPU, which cut cloud costs about 19 times and made deployments on closed networks possible</li><li>Ran vLLM and Triton at about 400 transactions a second, with caching, continuous batching and limits on concurrency</li><li>Fine-tuned models from 1 to 70 billion parameters with LoRA and QLoRA, distilled them into 7B and DistilBERT models, and tripled inference speed with speculative decoding</li><li>Settled 40% of more than 35 million daily transactions with rules, before any model runs</li><li>Built agents that mine new rules every night. They throw out half of their own ideas, and a person approves every change</li><li>Led a team of four and owned the whole path: discovery, privacy, rollout, monitoring</li></ul></li>
+    <li><h3>Paytm</h3><p>Software engineer<br>July 2022 to March 2025</p><ul><li>Split a payments monolith into four event-driven services at more than 60 million transactions a day</li><li>Built a distributed rate limiter with Bucket4j, Redis and SQS for a system that takes only 20 requests a second</li><li>Cut the cost of scheduled jobs by 93% with AWS Batch</li></ul></li>
+    <li><h3>NVIDIA</h3><p>Applied data science intern<br>September 2021 to July 2022</p><ul><li>Took an XGBoost pipeline from over five hours to about a minute on four V100 GPUs, 267 times faster</li><li>Ran workshops for enterprise customers and moved their work onto RAPIDS, Dask and Triton</li></ul></li>
+  </ol>
+  <h2>Skills</h2>
+  <dl>
+    <dt>Serving</dt><dd>vLLM, NVIDIA Triton, TensorRT-LLM, OpenVINO, ONNX, AWQ, FP8 and INT8, Kubernetes with MIG and time-slicing, KEDA, Karpenter</dd>
+    <dt>Agents and retrieval</dt><dd>LangGraph, LangChain, MCP, RAG, tool calling, structured output, evaluations, guardrails, pgvector, ChromaDB</dd>
+    <dt>Training</dt><dd>PyTorch, Hugging Face, LoRA and QLoRA, distillation, XGBoost, RAPIDS, Dask, MLflow, DVC</dd>
+    <dt>Backend</dt><dd>Java, Spring Boot, Quarkus, Python, FastAPI, gRPC, Kafka, SQS, Redis, PostgreSQL, MySQL</dd>
+    <dt>Cloud</dt><dd>AWS, GCP, Azure, closed networks, Docker, Terraform, Jenkins, Airflow</dd>
+  </dl>
+  <h2>Projects</h2>
+  <ul>
+    <li><a href="/work/cybertron/">Cybertron</a>: a CPU server for BERT-style models, 1.9 times faster at FP16</li>
+    <li><a href="/work/lora/">LORA</a>: a daily learning app for engineers with 23,000 questions</li>
+    <li><a href="/work/lazarus/">Lazarus</a>: kill a GPU job and resume it bit for bit</li>
+    <li><a href="/work/atrium/">Atrium</a>: agents furnish a room, and geometry has the last word</li>
+    <li><a href="/work/harbinger/">Harbinger</a>: commodity signals from news, with every claim cited</li>
+  </ul>
+  <h2>Education</h2>
+  <p>B.Tech, computer engineering, MIT Academy of Engineering, Pune, 2018 to 2022. GPA 9.2 out of 10.</p>
+</main>
+</body>
+</html>

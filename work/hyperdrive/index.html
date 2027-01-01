@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperdrive, by Rutik Pol</title>
+<meta name="description" content="Taxi fare prediction that stays on the graphics card, from raw data to serving. A project from 2021.">
+<meta property="og:title" content="Hyperdrive, by Rutik Pol">
+<meta property="og:description" content="Taxi fare prediction that stays on the graphics card.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/hyperdrive/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/hyperdrive/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/hyperdrive.webp" width="1600" height="900" alt="A miniature workshop and a factory on a graphics card, joined by a narrow bridge full of yellow crates, with a yellow taxi waiting in front">
+    <div class="copy"><h1>Hyperdrive</h1>
+    <p class="lede">What will this New York taxi ride cost? A model that answers, built to stay on the graphics card.</p>
+    <p class="made">RAPIDS, Dask, XGBoost, MLflow, Triton, Jenkins. Built by me in November 2021, and kept as it was.</p>
+    <div class="acts"><a class="pill" href="https://github.com/rppol/hyperdrive">Read the code</a><a class="quiet" href="https://rppol.medium.com/accelerating-mlops-with-the-power-of-gpus-f28be3ff56e1">Read the article</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="slow">
+  <div class="pin">
+    <img class="still" src="/assets/pic/hyperdrive-slow.webp" width="1600" height="900" alt="A small workshop overflowing with yellow crates while the factory beside it stays dark" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>The data crosses one narrow bridge.</h2><p>A common setup cleans data on the processor and trains on a graphics card, so the data has to travel between them.</p></div>
+      <div class="beat"><h3>On the processor alone: 5.7 hours.</h3><p>I ran the whole job there too, to have something to compare. Training took 4.7 of those hours.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="inside">
+  <div class="pin">
+    <img class="still" src="/assets/pic/hyperdrive-inside.webp" width="1600" height="900" alt="Four graphics cards side by side, each with a loading chute, a washing arch and a lit furnace" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>So the whole line moves inside.</h2><p>Dask and cuDF load and clean the rides on the graphics cards. Bad rows go, and distances to six landmarks are added.</p></div>
+      <div class="beat"><h3>Four cards train. The run takes 77 seconds.</h3><p>XGBoost trains across four Tesla V100 cards. The data stays in their memory from loading into training.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="compare">
+  <div class="pin">
+    <img class="still" src="/assets/pic/hyperdrive-compare.webp" width="1600" height="900" alt="A row of small model engines, one lifted into a beam of yellow light" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Every tracked run gets written down.</h2><p>MLflow keeps each run's settings, errors and model. The errors here are RMSE, which punishes big misses, so they run higher than the plain average.</p></div>
+      <div class="beat"><h3>The lowest error goes to production.</h3><p>A script compares the runs and marks the winner. My saved record holds 37 versions, with one in production.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="jenkins">
+  <div class="pin">
+    <img class="still" src="/assets/pic/hyperdrive-jenkins.webp" width="1600" height="900" alt="A small robot at a control desk with three lit stations and a letter arriving" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>New code sends Jenkins back to work.</h2><p>Jenkins runs it again on each change. It trains and tests a new model on the graphics cards, and logs the run.</p></div>
+      <div class="beat"><h3>Then it ships the best one.</h3><p>The winner is copied into the model folder, and a sample of test rides goes to the server to check that it answers.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="fare">
+  <div class="pin">
+    <img class="still" src="/assets/pic/hyperdrive-fare.webp" width="1600" height="900" alt="A yellow taxi at a lit street corner beside a glowing meter screen and a small server booth" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>The best model waits behind a server.</h2><p>NVIDIA Triton serves it on a graphics card and groups requests into batches.</p></div>
+      <div class="beat"><h3>Sixteen numbers in, one fare out.</h3><p>Where, when, how many riders, and six distances. In my comparison notebook, the guess and the real fare were $1.68 apart on average.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>Measured</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">Step</th><th scope="col">Processor</th><th scope="col">Graphics cards</th></tr></thead>
+    <tbody>
+      <tr><td>Reading the data</td><td>13.6 s</td><td>1.3 s</td></tr>
+      <tr><td>Removing bad rows</td><td>266 s</td><td>0.6 s</td></tr>
+      <tr><td>Adding features</td><td>2,613 s</td><td>3.9 s</td></tr>
+      <tr><td>Training</td><td>16,988 s</td><td>59 s</td></tr>
+      <tr><td>Testing</td><td>329 s</td><td>3.9 s</td></tr>
+      <tr><td>Whole run</td><td>20,573 s</td><td>77 s</td></tr>
+      <tr><td>Root mean squared error</td><td>$3.81</td><td>$3.74</td></tr>
+      <tr><td>Mean absolute error</td><td>$1.71</td><td>$1.68</td></tr>
+    </tbody>
+  </table></div>
+  <p>One saved run of each notebook on an Azure VM with 24 vCPUs, 448 GB of RAM and four V100 cards of 16 GB. The code differs too: the processor version uses Modin and a slower distance formula, so hardware isn't the only cause of the gap. <a href="https://github.com/rppol/hyperdrive/tree/main/notebooks">Both notebooks</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>Keep the processor version</h3><p>The same job is written twice, once for each kind of hardware, so the speed claim can be checked.</p></li>
+    <li><h3>One file for the settings</h3><p>Data paths, training parameters and server ports sit in params.yaml, away from the code.</p></li>
+    <li><h3>Serve the trees on a graphics card too</h3><p>Triton runs the XGBoost model with its tree backend on the card and batches requests that arrive together.</p></li>
+  </ul>
+</section>
+<a class="next" href="/work/cybertron/"><img src="/assets/pic/cybertron.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>Cybertron</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

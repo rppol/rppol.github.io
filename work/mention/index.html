@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-tag-poc, by Rutik Pol</title>
+<meta name="description" content="A bot you tag in a Slack thread, built around a three-second deadline: a durable queue, leases, retries and one answer.">
+<meta property="og:title" content="claude-tag-poc, by Rutik Pol">
+<meta property="og:description" content="A bot you tag in a Slack thread, built around a three-second deadline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/mention/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/mention/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/mention-night.webp" width="1600" height="900" alt="A model office at night: four people asleep and a green glass robot awake at its desk">
+    <div class="copy"><h1>claude-tag-poc</h1>
+    <p class="lede">Tag a bot in Slack and get one answer, never two.</p>
+    <p class="made">Python, SQLite, Slack Bolt, OpenRouter.<br>Built by me in August 2026.</p>
+    <div class="acts"><a class="pill" href="https://rppol.github.io/claude-tag-poc/">Open the simulator</a><a class="quiet" href="https://github.com/rppol/claude-tag-poc">Read the code</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="ack">
+  <div class="pin">
+    <img class="still" src="/assets/pic/mention-ack.webp" width="1600" height="900" alt="A sealed letter arriving at the robot's desk in the sleeping office" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Someone asks, and three seconds start.</h2><p>Slack wants to hear back within three seconds. Reading the thread and asking a model takes longer.</p></div>
+      <div class="beat"><h3>Too slow, and it's asked again.</h3><p>Without a queue, Slack sends the same mention again. The bot does the work again and answers twice.</p></div>
+      <div class="beat"><h3>So it says "got it" first.</h3><p>The listener acknowledges, writes one row and returns. Then the worker opens the job. This part runs.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="once">
+  <div class="pin">
+    <img class="still" src="/assets/pic/mention-once.webp" width="1600" height="900" alt="The robot at its desk with a sealed letter in a wooden tray" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>The job waits in a tray.</h2><p>The tray is one SQLite table called <code>runs</code>. Each row carries the event id, and it has to be unique.</p></div>
+      <div class="beat"><h3>The same letter is refused.</h3><p>If Slack hears nothing, it sends the event again with the same id. The second insert is ignored.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="lease">
+  <div class="pin">
+    <img class="still" src="/assets/pic/mention-lease.webp" width="1600" height="900" alt="A dull robot lying on the floor while a second green robot works at the desk" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>A worker can die halfway.</h2><p>A killed process runs no error handler. Its row stays marked as running.</p></div>
+      <div class="beat"><h3>Its claim runs out after five minutes.</h3><p>A claim is a lease of 300 seconds. After that, another worker may take the row.</p></div>
+      <div class="beat"><h3>A second one takes that job.</h3><p>It gets the same row and starts the next attempt. A test abandons a claim this way and takes it back.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="answer">
+  <div class="pin">
+    <img class="still" src="/assets/pic/mention-answer.webp" width="1600" height="900" alt="The office in the morning, everyone awake and calm" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>One person gets one answer.</h2><p>The worker reserves the right to post in one update, then replies in the thread.</p></div>
+      <div class="beat"><h3>A late worker is turned away.</h3><p>Its attempt number is old, so its update matches nothing. A failed post can lose an answer, but never doubles it.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="watch">
+  <div class="pin">
+    <img class="still" src="/assets/pic/mention-watch.webp" width="1600" height="900" alt="The office with a red alarm and three faint outline robots beside the real one" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Watching alerts is only designed.</h2><p>I wrote the rules for a bot that speaks before anyone asks. Nothing runs them yet, not even the simulator.</p></div>
+      <div class="beat"><h3>The team of agents isn't built either.</h3><p>Many agents, scoped memory and tool calls aren't in the backend. The worker that runs makes one model call.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>What runs and what is designed.</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">Part</th><th scope="col">State</th><th scope="col">How it's checked</th></tr></thead>
+    <tbody>
+      <tr><td>Acknowledge, then write one row</td><td>Runs</td><td>Retry dedupe is tested. The Slack call itself isn't</td></tr>
+      <tr><td>Queue, lease, reclaim after a crash</td><td>Runs, tested</td><td>Queue tests, with threads competing for rows</td></tr>
+      <tr><td>Three attempts with backoff, no second post</td><td>Runs, tested</td><td>Queue tests with a fake chat and a fake model</td></tr>
+      <tr><td>One model call with failover</td><td>Runs, tested</td><td>Tests with fakes, and an eval against live free models</td></tr>
+      <tr><td>Watching alerts unasked</td><td>Designed only</td><td>None: no flow uses it</td></tr>
+      <tr><td>Many agents, scoped memory, MCP tools, agent-to-agent calls</td><td>Designed only</td><td>Played in the simulator, with model replies written by hand</td></tr>
+      <tr><td>The round trip through a live Slack workspace</td><td>Not verified</td><td>It needs a workspace and a bot token</td></tr>
+    </tbody>
+  </table></div>
+  <p>The 25 queue checks and the 77 checks on the simulator's registry passed when I ran them for this page. In my design notes, SQLite handles about 3,900 claims a second against a need of 0.012, with writes waiting up to about two seconds once two workers write. <a href="https://github.com/rppol/claude-tag-poc/blob/main/DESIGN.md">The design notes</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>At most once</h3><p>Slack has no idempotency key for posting, so exactly once isn't on offer. I'd rather lose an answer than post it twice.</p></li>
+    <li><h3>Checks that can fail</h3><p>With <code>--falsify</code>, the eval empties the thread, and every grounding case has to drop to zero. It caught a case I had labelled wrong.</p></li>
+    <li><h3>A list of free models</h3><p>A rate limit or an empty reply moves the call to the next model without using up an attempt. The one that answers goes first next time.</p></li>
+    <li><h3>One run per channel</h3><p>A noisy alert channel could put hundreds of rows ahead of everyone else. Each channel gets one run in flight.</p></li>
+  </ul>
+</section>
+<section class="after" id="try">
+  <h2>Try it</h2>
+  <div class="bench" id="mention-demo">
+  <p class="note">Try it without the queue, then with it, and crash the worker halfway. Time runs at double speed.</p>
+      <div class="machine bot">
+    <div class="lanes" id="lanes" aria-hidden="true"></div>
+    <div class="thread" id="thread" aria-live="polite" aria-label="Chat thread"></div>
+    <div class="controls">
+      <div class="pick" role="radiogroup" aria-label="Design"><button role="radio" aria-checked="false" data-q="0">No queue</button><button role="radio" aria-checked="true" data-q="1">With a queue</button></div>
+      <button class="act" id="ask">Mention the bot</button><button class="act quiet" id="crash" disabled>Crash the worker</button>
+    </div>
+  </div>
+</div>
+</section>
+<a class="next" href="/work/atrium/"><img src="/assets/pic/atrium.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>Atrium</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

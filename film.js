@@ -1,8 +1,9 @@
 // One canvas, drawn from the scroll position. Scenes are photo layers; between scenes the picture turns into its own pixels.
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
-const span = (p, a, b) => clamp((p - a) / (b - a)), soft = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3;
-const ramp = (p, a, b) => soft(span(p, a, b));
-const FW = 32 / 9, DEPTH = 5;
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+export const span = (p, a, b) => clamp((p - a) / (b - a)), soft = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3;
+export const ramp = (p, a, b) => soft(span(p, a, b));
+export const FW = 32 / 9;
+const DEPTH = 5;
 
 const QUAD_V = `#version 300 es
 in vec3 p; in vec2 t; out vec2 uv; void main(){ uv = t; gl_Position = vec4(p.xy, 0., p.z); }`;
@@ -14,7 +15,7 @@ void main(){
   c.rgb *= light; float a = alpha;
   if (shape.z > 0.) { vec2 q = abs(uv - .5) * shape.xy - shape.xy * .5 + shape.z; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - shape.z; a *= 1. - smoothstep(-fwidth(d), fwidth(d), d); }
   if (ring.w > 0.) a *= 1. - smoothstep(ring.z, ring.z + ring.w, length((uv - ring.xy) * vec2(1.78, 1.)));
-  if (black > .5) { vec2 e = smoothstep(vec2(0.), vec2(.06), uv) * smoothstep(vec2(0.), vec2(.06), 1. - uv); c.rgb = max(c.rgb - .018, 0.) * 1.018 * e.x * e.y; o = vec4(c.rgb * a, 0.); }
+  if (black > .5) { vec2 e = smoothstep(vec2(0.), vec2(.06), uv) * smoothstep(vec2(0.), vec2(.06), 1. - uv); c.rgb = max(c.rgb - .018, 0.) * 1.018 * e.x * e.y; o = vec4(c.rgb * a, black > 1.5 ? a : 0.); }
   else o = vec4(c.rgb, 1.) * c.a * a;
 }`;
 const DUST_V = `#version 300 es
@@ -30,7 +31,7 @@ void main(){
 const DUST_F = `#version 300 es
 precision mediump float; in vec4 c; out vec4 o; uniform float alpha; void main(){ float d = length(gl_PointCoord - .5); o = vec4(c.rgb * alpha * smoothstep(.5, .32, d), 0.); }`;
 
-export function film(canvas, sections, onFrame) {
+export function film(canvas, sections, make, onFrame) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!gl) return null;
   const program = (v, f) => {
@@ -46,12 +47,22 @@ export function film(canvas, sections, onFrame) {
   /* ---- pictures ---- */
   const pics = {}, aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   const load = (name) => (pics[name] ??= (async () => {
-    const blob = await (await fetch(`assets/film/${small ? "s/" : ""}${name}.webp`)).blob(), im = await createImageBitmap(blob, { premultiplyAlpha: "none" });
+    const blob = await (await fetch(`/assets/film/${small ? "s/" : ""}${name}.webp`)).blob(), im = await createImageBitmap(blob, { premultiplyAlpha: "none" });
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     pics[name] = { tex, ratio: im.height / im.width }; im.close(); return pics[name];
   })());
+
+  // A screen is a picture drawn with canvas 2D. It is drawn again only when its key changes.
+  function screen(name, w, h, key, draw) {
+    const k = small ? 0.6 : 1; let s = pics[name];
+    if (!s) { const el = new OffscreenCanvas(Math.round(w * k), Math.round(h * k)); s = pics[name] = { el, g: el.getContext("2d"), tex: gl.createTexture(), ratio: h / w, key: null }; gl.bindTexture(gl.TEXTURE_2D, s.tex); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
+    if (s.key === key) return name;
+    const W = Math.round(w * k), H2 = Math.round(h * k); if (s.el.width !== W || s.el.height !== H2) { s.el.width = W; s.el.height = H2; s.ratio = h / w; }
+    s.key = key; s.g.setTransform(k, 0, 0, k, 0, 0); s.g.clearRect(0, 0, w, h); draw(s.g, w, h);
+    gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s.el); gl.generateMipmap(gl.TEXTURE_2D); return name;
+  }
 
   /* ---- quads ---- */
   const qv = gl.createVertexArray(), qb = gl.createBuffer(), data = new Float32Array(20);
@@ -74,82 +85,14 @@ export function film(canvas, sections, onFrame) {
     if (pic) gl.bindTexture(gl.TEXTURE_2D, pic.tex);
     gl.uniform1f(Q.u.alpha, a); gl.uniform1f(Q.u.light, light); gl.uniform1f(Q.u.solid, name ? 0 : 1); gl.uniform1f(Q.u.black, black); gl.uniform1f(Q.u.push, push);
     gl.uniform4fv(Q.u.tint, tint ?? [1, 1, 1, 0]); gl.uniform4fv(Q.u.ring, ring ?? [0, 0, 0, 0]); gl.uniform3f(Q.u.shape, w, h, round);
-    if (black) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (black === 1) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  const frame = (name, o = {}) => quad(name, { w: FW, black: 1, ...o });
+  // A picture on black. It covers what is under it, so states of one place can fade into each other. black: 1 adds its light instead.
+  const frame = (name, o = {}) => quad(name, { w: FW, black: 2, ...o });
 
-  /* ---- scenes: p runs from 0 to 1 while the section is pinned ---- */
-  function macro(h, time) {
-    const up = view.asp < 1.15; frame("macro", { x: up ? -1.1 : 0, y: up ? 0.35 : 0, w: FW * (up ? 2.3 : 1) * mix(1.25, 0.8, soft(h)), alpha: 1 - ramp(h, 0.2, 0.42) });
-    quad("chip", { w: 2.126 * mix(2.3, 1, out(span(h, 0.2, 1))), rz: mix(0.16, 0, soft(h)), y: bob(time), alpha: ramp(h, 0.3, 0.38), light: ramp(h, 0.3, 0.6) });
-  }
-  const bob = (t) => Math.sin(t * 0.8) * 0.012;
-  const SKY = [0.42, 0.74, 1, 1], OK = [0.5, 0.86, 0.58, 1], NO = [1, 0.47, 0.4, 1];
-  function chip(p, time) {
-    const e = soft(span(p, 0.12, 0.5)), d = e * 2, k = mix(1, 0.8, e), b = bob(time), run = ramp(p, 0.46, 0.56);
-    const layer = (name, w, y, move, extra) => quad(name, { w: w * k, y: (y + move * d) * k + b, ...extra });
-    if (p < 0.13) return quad("chip", { w: 2.126, y: b });
-    layer("pins", 2.126, -0.02, -0.25, { alpha: ramp(p, 0.13, 0.2) });
-    layer("board", 2.126, 0, -0.1, {});
-    layer("die", 1.16, 0.05, 0.05, { light: 1 + run * 0.35 });
-    if (run) tokens(time, run, k, b + (0.05 + 0.05 * d) * k);
-    layer("lid", 1.813, 0.046, 0.31, {});
-    quad("chip", { w: 2.126, y: b, alpha: 1 - ramp(p, 0.13, 0.17) });
-  }
-  // Requests: seven lanes on the die take one each. A request with no free lane turns red and leaves.
-  function tokens(time, a, k, y0) {
-    for (let i = 0; i < 16; i++) {
-      const t = (time * 0.23 + i * 0.618) % 1, lane = (i * 3) % 7, ly = (lane - 3) * 0.045 * k, late = i % 5 === 4;
-      const w = 0.1 + (i % 3) * 0.035, fade = a * ramp(t, 0, 0.14) * (1 - ramp(t, 0.9, 1)), lx = (lane - 3) * 0.1 * k;
-      if (late) { const u = span(t, 0.38, 1), x = t < 0.38 ? mix(-1.3, -0.62, out(t / 0.38)) : -0.62 - u * 0.4; quad(null, { x, y: y0 + ly + 0.12 - u * u * 1.1, w, h: 0.05, round: 0.025, tint: t < 0.38 ? SKY : NO, alpha: fade, rz: u * 1.6 }); continue; }
-      if (t < 0.4) quad(null, { x: mix(-1.3, lx - 0.28 * k, out(t / 0.4)), y: mix(y0 + ly * 4, y0 + ly + 0.05 * k, out(t / 0.4)), w, h: 0.05, round: 0.025, tint: SKY, alpha: fade });
-      else if (t > 0.56) { const u = span(t, 0.56, 1); quad(null, { x: mix(lx + 0.28 * k, 2.1, u * u), y: mix(y0 + ly - 0.06 * k, y0 + ly * 4, u), w, h: 0.05, round: 0.025, tint: OK, alpha: fade }); }
-    }
-  }
-  const SCREENS = ["s-today", "s-study", "s-reader", "s-tech"], PW = 0.792, SW = 0.716;
-  function phone(p, time) {
-    const turn = mix(-1.42, 0, out(span(p, 0, 0.3))) + Math.sin(time * 0.5) * 0.05 * ramp(p, 0.3, 0.45) + ramp(p, 0.9, 1) * 0.25, k = mix(1.08, 0.92, ramp(p, 0.42, 0.6)), b = bob(time);
-    const cards = [], on = ramp(p, 0.44, 0.66);
-    for (let i = 0; i < 6; i++) {
-      const a = i * (Math.PI / 3) + (1 - on) * 1.6 + span(p, 0.44, 1) * 2.4 + time * 0.03, r = mix(0.1, 1.2, on), z = Math.cos(a) * r;
-      cards.push([z, () => quad(`card${i + 1}`, { x: Math.sin(a) * r * 0.66, z, y: ((i % 3) - 1) * 0.34 * on + b, w: 0.56 * mix(0.4, 1, on), ry: Math.sin(a) * 0.7, round: 0.04, alpha: on, light: mix(0.3, 1, span(z, -1.2, 0.9)) })]);
-    }
-    cards.sort((x, y) => x[0] - y[0]);
-    for (const [z, draw] of cards) if (z < 0) draw();
-    const N = 24; for (let i = 0; i < N; i++) { const q = i / (N - 1), l = 0.5 + 0.55 * Math.sin(Math.PI * q) ** 0.5; quad("phone", { w: PW * k, y: b, z: (-0.085 + 0.083 * q) * k, g: turn, light: i === N - 1 ? 1.35 : l, tint: i === N - 1 ? undefined : [1, 0.97, 0.92, 1] }); }
-    const s = span(p, 0.2, 0.84) * SCREENS.length * 0.999, n = Math.min(SCREENS.length - 1, s | 0), slide = n < SCREENS.length - 1 ? ramp(s - n, 0.72, 1) : 0;
-    const scr = (name, push) => quad(name, { w: SW * k, h: SW * k * 2.164, y: b, z: 0.002, g: turn, round: 0.066 * k, push, alpha: ramp(p, 0.05, 0.2) });
-    scr(SCREENS[n], slide); if (slide) scr(SCREENS[n + 1], slide - 1);
-    for (const [z, draw] of cards) if (z >= 0) draw();
-  }
-  const burst = { a: null, b: null };
-  function field(p, time) {
-    const k = ramp(p, 0.16, 0.44) * (1 - ramp(p, 0.58, 0.79)), gone = clamp(ramp(p, 0.16, 0.2) - ramp(p, 0.76, 0.81)), cube = ramp(p, 0.24, 0.4) * (1 - ramp(p, 0.58, 0.72));
-    frame("field", { w: FW * 0.84, y: bob(time), alpha: 1 - gone, light: 1 + 0.12 * Math.sin(time * 1.2) });
-    if (gone && burst.ready) dust(burst, k, time, gone * mix(1, 0.55, k), 0.16);
-    quad("cube", { w: 0.3 * mix(0.3, 1, cube), y: 0.02 + bob(time) * 2, alpha: cube, light: 1 + 0.25 * Math.sin(time * 2.2) });
-  }
-  function bubble(p, time) {
-    const e = ramp(p, 0.14, 0.42) * (1 - ramp(p, 0.56, 0.84)), N = 5;
-    for (let i = N - 1; i >= 0; i--) { const s = i * e; if (i && e < 0.01) continue; frame("bubble", { w: FW * 0.84 * (1 - s * 0.08), x: s * 0.2 - e * 0.28, y: s * 0.075 - e * 0.13 + bob(time + i * 0.5), alpha: i ? mix(1, 0.34, i / N) * ramp(e, 0, 0.3) : 1, light: i ? 0.9 : 1 + 0.5 * ramp(p, 0.72, 0.9), tint: i ? [0.75, 0.95, 0.9, 1] : [1, 1, 1, 0] }); }
-  }
-  const at = (cx, cy) => [(cx - 0.5) * FW, (0.5 - cy) * 2];
-  const PIECES = [["rug", 0.4857, 0.5915, 0.2088], ["sofa", 0.4355, 0.508, 0.149], ["shelf", 0.577, 0.39, 0.0895], ["lamp", 0.4901, 0.416, 0.0632], ["table", 0.4917, 0.5742, 0.0776], ["dining", 0.6434, 0.5886, 0.139]];
-  function room(p, time) {
-    const Z = 1.22, b = bob(time), lit = ramp(p, 0.72, 0.84);
-    frame("room", { w: FW * Z, y: b, light: 0.9, alpha: 1 - lit });
-    if (lit < 1) PIECES.forEach(([n, cx, cy, w], i) => { const t = span(p, 0.12 + i * 0.085, 0.3 + i * 0.085), [x, y] = at(cx, cy); if (t) quad(n, { x: x * Z, y: y * Z + b + (1 - out(t)) * 1.1, w: w * FW * Z, rz: (1 - out(t)) * (i % 2 ? 0.25 : -0.25), alpha: ramp(t, 0, 0.35) * (1 - lit), light: 0.95 }); });
-    frame("home", { w: FW * Z, y: b, alpha: lit });
-  }
-  function words(p, time) {
-    const Z = 0.64, r = ramp(p, 0.15, 0.62); frame("words", { w: FW * Z, alpha: 1 - ramp(p, 0.66, 0.72) });
-    frame("arcs", { w: FW * Z, ring: [0.44, 0.5, r * 1.1, 0.16], alpha: r ? 1 : 0, light: 1 + 0.08 * Math.sin(time * 2) * r });
-  }
-  const SCENES = [
-    { need: ["macro", "chip"], draw: macro, x: 0 }, { need: ["chip", "pins", "board", "die", "lid"], draw: chip, x: 0.62 },
-    { need: ["phone", ...SCREENS, ...[1, 2, 3, 4, 5, 6].map((i) => "card" + i)], draw: phone, x: 0.56 }, { need: ["field", "cube"], draw: field, x: 0.6 },
-    { need: ["bubble"], draw: bubble, x: 0.56 }, { need: ["room", "home", ...PIECES.map((x) => x[0])], draw: room, x: 0.62 }, { need: ["words", "arcs"], draw: words, x: 0.56 }];
+  const kit = { view, quad, frame, screen, bob: (t) => Math.sin(t * 0.8) * 0.012, scatter: (k, time, alpha, swirl = 0.16) => { const b = bursts[at]; if (b?.ready) dust(b, k, time, alpha, swirl); return !!b?.ready; } };
+  const SCENES = make(kit), bursts = []; let at = 0; // at: the scene that is drawn now
 
   /* ---- dust: a scene is drawn small, and each point takes its place and colour from a lit pixel ---- */
   const GW = 400; let fbo, GH;
@@ -158,7 +101,7 @@ export function film(canvas, sections, onFrame) {
     GH = Math.max(60, Math.round(GW / view.asp)); let gw = GW; if (view.asp < 1) { GH = 400; gw = Math.round(400 * view.asp); }
     fbo ??= gl.createFramebuffer(); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gw, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, gw, GH); gl.clear(gl.COLOR_BUFFER_BIT);
-    const keep = { ...view }; view.tx = view.ty = 0; view.alpha = 1; pose(i); SCENES[i].draw(p, 0); Object.assign(view, keep);
+    const keep = { ...view }; view.tx = view.ty = 0; view.alpha = 1; pose(i); const was = at; at = i; SCENES[i].draw(p, 0); at = was; Object.assign(view, keep);
     const px = new Uint8Array(gw * GH * 4); gl.readPixels(0, 0, gw, GH, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t); gl.viewport(0, 0, canvas.width, canvas.height);
     const sum = new Float32Array(gw * GH); let s = 0; for (let k = 0; k < sum.length; k++) { const l = Math.max(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]); s += l > 16 ? 30 + l : 0; sum[k] = s; }
     const list = []; let k = 0; for (let n = 0; n < COUNT; n++) { const v = ((n + Math.random()) / COUNT) * s; while (k < sum.length - 1 && sum[k] < v) k++; const x = (k % gw) + Math.random(), y = ((k / gw) | 0) + Math.random(); list.push([(x / gw) * 2 - 1, (y / GH) * 2 - 1, px[k * 4] / 255, px[k * 4 + 1] / 255, px[k * 4 + 2] / 255]); }
@@ -181,10 +124,10 @@ export function film(canvas, sections, onFrame) {
   const flows = []; // flows[i]: from the end of scene i to the start of scene i + 1
   const ready = (i) => SCENES[i]?.need.every((n) => pics[n]?.tex);
   function prepare() {
-    for (let i = 1; i < SCENES.length - 1; i++) if (!flows[i] && ready(i) && ready(i + 1)) { flows[i] = cloud(order(sample(i, 1)), order(sample(i + 1, 0))); return; }
-    if (!burst.ready && ready(3)) {
-      const a = sample(3, 0), W = 1 / view.asp; let cx = 0, cy = 0; for (const v of a) { cx += v[0] / COUNT; cy += v[1] / COUNT; }
-      Object.assign(burst, cloud(a, a.map((v) => { const dx = (v[0] - cx) / W, dy = v[1] - cy, r = 0.35 + Math.random() ** 2 * 1.5, j = Math.random() * 6.28; return [v[0] + (dx * r + Math.cos(j) * 0.14) * W, v[1] + dy * r + Math.sin(j) * 0.14 + Math.random() * 0.22, v[2], v[3], v[4]]; })));
+    for (let i = 0; i < SCENES.length - 1; i++) if (!SCENES[i].join && !flows[i] && ready(i) && ready(i + 1)) { flows[i] = cloud(order(sample(i, 1)), order(sample(i + 1, 0))); return; }
+    for (let i = 0; i < SCENES.length; i++) if (SCENES[i].burst && !bursts[i] && ready(i)) {
+      const a = sample(i, 0), W = 1 / view.asp; let cx = 0, cy = 0; for (const v of a) { cx += v[0] / COUNT; cy += v[1] / COUNT; }
+      bursts[i] = cloud(a, a.map((v) => { const dx = (v[0] - cx) / W, dy = v[1] - cy, r = 0.35 + Math.random() ** 2 * 1.5, j = Math.random() * 6.28; return [v[0] + (dx * r + Math.cos(j) * 0.14) * W, v[1] + dy * r + Math.sin(j) * 0.14 + Math.random() * 0.22, v[2], v[3], v[4]]; })); return;
     }
   }
 
@@ -196,7 +139,7 @@ export function film(canvas, sections, onFrame) {
     marks.end = marks.at(-1).top + marks.at(-1).pin + H;
     if (canvas.width === w && canvas.height === h) return;
     const turned = Math.abs(view.asp - w / h) > 0.01; canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); view.asp = w / h;
-    if (turned) { flows.forEach(drop); flows.length = 0; drop(burst); burst.ready = false; }
+    if (turned) { for (const l of [flows, bursts]) { l.forEach(drop); l.length = 0; } }
   }
   new ResizeObserver(measure).observe(document.body); addEventListener("resize", measure); measure();
   if (matchMedia("(pointer: fine)").matches) addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
@@ -210,20 +153,19 @@ export function film(canvas, sections, onFrame) {
     prepare(); gl.clear(gl.COLOR_BUFFER_BIT);
     const fade = 1 - ramp(y, marks.end - H, marks.end - H * 0.35);
     for (let k = 0; k < marks.length; k++) {
-      const m = marks[k], n = marks[k + 1], p = clamp((y - m.top) / m.pin), from = k > 1 ? k - 1 : -1;
-      // t: how far the stream into this scene, or out of it, has come
+      const m = marks[k], n = marks[k + 1], join = SCENES[k].join && n, joined = k > 0 && SCENES[k - 1].join;
+      // How far the stream out of scene j has come.
       const flow = (j) => span(y, marks[j].top + marks[j].pin - H * 0.15, marks[j + 1].top + H * 0.05);
-      const inn = from > 0 ? flow(from) : 1, outt = k > 0 && n ? flow(k) : 0;
-      if (k === 0 && y > n.top) continue; if (k === 1 && y < m.top) continue; if (k > 1 && inn === 0) continue; if (outt === 1) continue;
-      if (!ready(k)) continue;
-      const smooth = flows[k - 1]?.ready || k < 2; view.alpha = fade * (smooth ? ramp(inn, 0.82, 1) : inn) * (flows[k]?.ready ? 1 - ramp(outt, 0, 0.14) : 1 - outt);
-      const q = k === 0 ? clamp((y - m.top) / (n.top - m.top)) : p; pose(k);
-      if (k === 0) { const on = ramp(q, 0.55, 1); view.ox = view.asp > 1.15 ? SCENES[1].x * on : 0; view.oy *= on; } // the chip moves to its place in the next section
+      if ((join && y > n.top) || (joined && y < m.top)) continue;
+      const inn = k === 0 || joined ? 1 : flow(k - 1), outt = n && !join ? flow(k) : 0; if (inn === 0 || outt === 1 || !ready(k)) continue;
+      view.alpha = fade * (flows[k - 1]?.ready || inn === 1 ? ramp(inn, 0.82, 1) : inn) * (flows[k]?.ready ? 1 - ramp(outt, 0, 0.14) : 1 - outt);
+      const q = clamp((y - m.top) / (join ? n.top - m.top : m.pin)); at = k; pose(k);
+      if (join) { const on = ramp(q, 0.55, 1); view.ox = mix(view.ox, view.asp > 1.15 ? SCENES[k + 1].x : 0, on); if (k === 0) view.oy *= on; } // the object moves to its place in the next section
       SCENES[k].draw(q, time);
       if (outt > 0 && flows[k]?.ready) { view.alpha = fade; dust(flows[k], outt, time, ramp(outt, 0, 0.1) * (1 - ramp(outt, 0.88, 1)), 0.34); }
     }
   }
-  (async () => { for (const s of SCENES) await Promise.all(s.need.map(load)); })().catch((e) => console.error("film", e));
+  (async () => { for (const s of SCENES) await Promise.allSettled(s.need.map(load)); })().catch((e) => console.error("film", e));
   requestAnimationFrame(tick);
   return { place: (i, p) => marks[i].top + marks[i].pin * p };
 }

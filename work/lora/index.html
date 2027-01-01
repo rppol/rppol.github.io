@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LORA, by Rutik Pol</title>
+<meta name="description" content="A daily app for engineers: ten questions a day, reviews that move farther apart, and about 23,000 questions built from study pages by a script.">
+<meta property="og:title" content="LORA, by Rutik Pol">
+<meta property="og:description" content="Ten questions a day, built from my own study pages.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/lora/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+<style>#quiz .after:empty { display: none; }</style>
+</head>
+<body data-scenes="/work/lora/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lora.webp" width="1600" height="900" alt="A phone showing the LORA home screen">
+    <div class="copy"><h1>LORA</h1>
+    <p class="lede">Ten questions a day from my own study notes.</p>
+    <p class="made">Learn Often, Recall Always. Plain JavaScript, Python, Android WebView. Started in June 2026.</p>
+    <div class="acts"><a class="pill" href="https://rppol.github.io/lora-the-explorer/">Open LORA</a><a class="quiet" href="#try">Try it</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="daily">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lora-daily.webp" width="1600" height="900" alt="A small figure sits with a phone at a desk surrounded by tall stacks of books" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Too much to read, so nothing happens.</h2><p>My notes have grown to more than 1,600 pages. Nobody rereads that, so I needed something smaller.</p></div>
+      <div class="beat"><h3>Ten questions fit in five minutes.</h3><p>One tap starts a round. The app picks today's topic, and you can change it.</p></div>
+      <div class="beat"><h3>Answer, and see why.</h3><p>Each answer links back to the exact page it came from, so a miss turns into reading.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="review">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lora-review.webp" width="1600" height="900" alt="An open glass jar on a shelf, part full of blue liquid" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>What you learn drains away.</h2><p>So every question has a date. Answer it right and it comes back tomorrow, then after 3 days.</p></div>
+      <div class="beat"><h3>Each review makes it last longer.</h3><p>Then the gap keeps growing, about 8 days, then 23, up to a year.</p></div>
+      <div class="beat"><h3>Miss it and it returns tomorrow.</h3><p>The gap drops back to one day. If you said you were sure, the question also gets marked harder.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="bank">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lora-bank.webp" width="1600" height="900" alt="A small black press with rollers, an input slot and an output slot" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>My notes write the questions.</h2><p>A Python script reads the interview section of every page and turns it into about 23,000 multiple choice questions.</p></div>
+      <div class="beat"><h3>Wrong answers come from nearby pages.</h3><p>The other options are real answers to related questions, taken from the same topic first.</p></div>
+      <div class="beat"><h3>A missing topic stops the build.</h3><p>If a new topic isn't wired into the study order, the script fails and nothing ships.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="clips">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lora-clips.webp" width="1600" height="900" alt="A tiny film set with a script on a stand and five model servers on a lit stage" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Some ideas need to move.</h2><p>So LORA has more than 1,300 short animations. Each one is a plain text script.</p></div>
+      <div class="beat"><h3>The build turns text into motion.</h3><p>This one shows five servers picking a new leader. The script quotes its page, and the build checks the quote.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="gate">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lora-gate.webp" width="1600" height="900" alt="Two small inspectors at a bench stamping with green lamps" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Two reviews must both say right.</h2><p>One checks the facts and one looks at the picture. The writer can do neither.</p></div>
+      <div class="beat"><h3>Otherwise the build fails.</h3><p>Each verdict is tied to a hash of the script. Change one line and the old reviews don't count.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="offline">
+  <div class="pin">
+    <img class="still" src="/assets/pic/lora-offline.webp" width="1600" height="900" alt="A small figure in an airliner window seat, holding a lit phone" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>There's no server to run.</h2><p>The app is plain HTML and JavaScript. No framework, no database, no account.</p></div>
+      <div class="beat"><h3>It still works on a plane.</h3><p>The Android app packs the pages, questions and drawings into one file you install.</p></div>
+      <div class="beat"><h3>Your progress stays with you.</h3><p>It's stored on your device. You move it to another one with a file you export.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>Measured</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">What</th><th scope="col">Size</th><th scope="col">What checks it</th></tr></thead>
+    <tbody>
+      <tr><td>Questions</td><td>About 23,000 in 24 sections</td><td>A strict run of the extract script</td></tr>
+      <tr><td>Clips</td><td>More than 1,300 scripts</td><td>Quote and number checks, then two reviews</td></tr>
+      <tr><td>Review schedule</td><td>1 day to 365 days</td><td>A fixed rule: the same input gives the same date</td></tr>
+      <tr><td>Android app</td><td>15 to 200 MiB allowed</td><td>A smoke test of the built file before release</td></tr>
+    </tbody>
+  </table></div>
+  <p>Counted and read from the repo on 31 December 2026. <a href="https://github.com/rppol/lora-the-explorer/blob/main/src/main/java/com/rutik/systemdesign/game/README.md">How the app works</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>The pages are the only source</h3><p>Questions are built from the study pages, so I fix a fact in one place. A question keeps its ID when the bank is rebuilt, and your review dates stay.</p></li>
+    <li><h3>No server to look after</h3><p>Everything is a static file. Progress lives in the browser, which means no accounts and no sync, and that's the price.</p></li>
+    <li><h3>Review is part of the build</h3><p>A clip can be wrong and still look good. So the build counts the reviews, and an edit sends the clip back to the reviewers.</p></li>
+    <li><h3>Skip a question, get taught</h3><p>A skipped question comes back with the idea shown first and key terms hidden until you tap them.</p></li>
+  </ul>
+</section>
+<section class="after" id="try">
+  <h2>Try it</h2>
+  <div class="bench" id="lora-demo">
+    <p class="note">Three real questions from the app.</p>
+    <div class="machine" id="quiz" aria-live="polite"></div>
+  </div>
+  <p class="note" style="margin-top:1.25rem"><a href="https://github.com/rppol/lora-the-explorer">Read the code</a></p>
+</section>
+<a class="next" href="/work/lazarus/"><img src="/assets/pic/lazarus.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>Lazarus</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations. The LORA screens and clips are real.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

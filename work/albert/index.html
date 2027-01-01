@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alBERT, by Rutik Pol</title>
+<meta name="description" content="Type what you want in your own words. A fine-tuned BERT picks one of seven intents, then answers or hands you a link.">
+<meta property="og:title" content="alBERT, by Rutik Pol">
+<meta property="og:description" content="A fine-tuned BERT that works out what a sentence asks for.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/albert/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/albert/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/albert-desk.webp" width="1600" height="900" alt="A small porcelain robot at a reception counter with seven doors behind it, one of them lit, and a person speaking">
+    <div class="copy"><h1>alBERT</h1>
+    <p class="lede">Say it your way. It works out what you want.</p>
+    <p class="made">Python, TensorFlow, BERT, spaCy, Flask, AWS. Built by me in 2021.</p>
+    <div class="acts"><a class="pill" href="https://github.com/rppol/alBERT">Read the code</a><a class="quiet" href="#try">Try the idea</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="words">
+  <div class="pin">
+    <img class="still" src="/assets/pic/albert-words.webp" width="1600" height="900" alt="Three porcelain people at a counter, each thinking of the same umbrella, and the robot holding out its hand" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>People ask in their own words.</h2><p>Will it rain? Is it hot? Get me the weather. A fixed list of commands won't catch every way of saying it.</p></div>
+      <div class="beat"><h3>The job is to find the intent.</h3><p>alBERT reads the whole sentence and works out which kind of thing you're asking for.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="trays">
+  <div class="pin">
+    <img class="still" src="/assets/pic/albert-trays.webp" width="1600" height="900" alt="Seven porcelain trays in a row, with a column of coral light rising from the first" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Seven trays, and one gets the sentence.</h2><p>BERT reads it. A small layer on its first token scores all seven intents, and the highest score wins.</p></div>
+      <div class="beat"><h3>Then spaCy picks out the city.</h3><p>For weather it's the city, which the next step needs.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="wishes">
+  <div class="pin">
+    <img class="still" src="/assets/pic/albert-wishes.webp" width="1600" height="900" alt="A porcelain shop front: three windows with rain, a record player and an open book, and four with only a signpost" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Three wishes get a real lookup.</h2><p>Weather comes from a live weather service, a song link from a YouTube search, a definition from Wikipedia.</p></div>
+      <div class="beat"><h3>Four others always get the same link.</h3><p>Restaurants, ratings, cinema and creative works each lead to one fixed site. It doesn't book or rate anything for you.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="lessons">
+  <div class="pin">
+    <img class="still" src="/assets/pic/albert-learn.webp" width="1600" height="900" alt="The robot at a school desk below a blank board, with a tall stack of cards beside it" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>It could already read English.</h2><p>I started from BERT-Base and fine-tuned it on 13,872 sentences, with a tenth held back to check it.</p></div>
+      <div class="beat"><h3>Two rounds reached 99.5% on validation.</h3><p>It was at 99.3% after the first. That's a check on sentences from the training data, so real users will be harder.</p></div>
+      <div class="beat"><h3>I filled one shelf myself.</h3><p>The data had nothing like “what is Intel”. I made 2,006 such sentences from openers and nouns.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="house">
+  <div class="pin">
+    <img class="still" src="/assets/pic/albert-house.webp" width="1600" height="900" alt="A porcelain cutaway building with a small website room, a large server room and a shelf on the roof" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>It was built to run on AWS.</h2><p>SageMaker trains the model and S3 stores it. One EC2 server answers with nginx, Gunicorn and Flask.</p></div>
+      <div class="beat"><h3>A smaller server holds the website.</h3><p>It sends your sentence to the API and shows what comes back. There's no live version today.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>Measured</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">Epoch</th><th scope="col">Training accuracy</th><th scope="col">Validation accuracy</th><th scope="col">Validation loss</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+      <tr><td>First</td><td>48.3%</td><td>99.3%</td><td>0.033</td><td>76 s</td></tr>
+      <tr><td>Second</td><td>97.5%</td><td>99.5%</td><td>0.027</td><td>64 s</td></tr>
+    </tbody>
+  </table></div>
+  <p>Taken from the saved notebook run on an RTX 3060: Adam at 1e-5, batch size 64, and the last tenth of 13,872 sentences for validation. The data was sorted by length, so that tenth holds the longest sentences. The notebook doesn't show a test score, so I give none. <a href="https://github.com/rppol/alBERT/blob/main/BERT_Fine_Tuning.ipynb">The notebook</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>Start from a model that reads</h3><p>BERT-Base already knows English. I added one hidden layer and a seven-way output on its first token, and trained the whole thing.</p></li>
+    <li><h3>Write the missing examples</h3><p>Templates gave me definition questions fast. They all look alike, so a high score on them says little about how people really ask.</p></li>
+    <li><h3>Drop what couldn't work</h3><p>The data had a playlist intent, but the music service behind it had gone. I left it out.</p></li>
+  </ul>
+</section>
+<section class="after" id="try">
+  <h2>Try the idea</h2>
+  <div class="bench" id="albert-demo">
+<p class="note">BERT is too heavy for this page, so this is a small word-counting model. It uses the seven intents of the original data, so it still has the playlist one and no definitions. It gets 668 of 700 test sentences right.</p>
+      <div class="machine">
+    <label class="ask">Type a request<input id="say" type="text" autocomplete="off" spellcheck="false" maxlength="140" value="book a table for four tonight"></label>
+    <div class="tries" id="tries"></div>
+    <div id="bars" aria-live="polite"></div>
+  </div>
+  </div>
+</section>
+<a class="next" href="/work/harbinger/"><img src="/assets/pic/more-harbinger.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>Harbinger</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

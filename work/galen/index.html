@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galen, by Rutik Pol</title>
+<meta name="description" content="A design for a clinical evidence platform: every number in an answer traces to the exact sentence it came from.">
+<meta property="og:title" content="Galen, by Rutik Pol">
+<meta property="og:description" content="A design for a clinical evidence platform: every number in an answer traces to the exact sentence it came from.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/galen/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/galen/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/galen.webp" width="1600" height="900" alt="A model of a hospital ward and a library: a teal glass robot holds a card for a doctor, and threads of light run from the card to one open book">
+    <div class="copy"><h1>Galen</h1>
+    <p class="lede">A design for answering doctors, with the sentence behind every number. It isn't a running service.</p>
+    <p class="made">An architecture study around PostgreSQL and FastAPI. Written by me in December 2026.</p>
+    <div class="acts"><a class="pill" href="https://rppol.github.io/galen/">Read the study</a><a class="quiet" href="https://github.com/rppol/galen">See the code</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="ask">
+  <div class="pin">
+    <img class="still" src="/assets/pic/galen-ask.webp" width="1600" height="900" alt="A teal glass robot on a ladder searches glowing shelves while a doctor waits by a patient's bed" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>A doctor asks at the bedside.</h2><p>The design plans for about 300 million passages behind the answer. A confident reply can hide that none of them says it.</p></div>
+      <div class="beat"><h3>The model only proposes claims.</h3><p>It returns typed statements, each naming its passage. Plain code, not the model, puts the answer together.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="threads">
+  <div class="pin">
+    <img class="still" src="/assets/pic/galen-book.webp" width="1600" height="900" alt="A teal glass robot holds two cards, reading 45 and 30 to 59, with threads of light running to the matching words in an open book" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Every number leads back to a sentence.</h2><p>Take "below 45", where 45 is a kidney test value called eGFR. Its citation points to the exact characters in the guideline.</p></div>
+      <div class="beat"><h3>It checks a stored copy.</h3><p>Publishers revise quietly, so each source is saved as it was read. The check looks there, never at the fragment the model saw.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="check">
+  <div class="pin">
+    <img class="still" src="/assets/pic/galen-gate.webp" width="1600" height="900" alt="A glass arch glowing red, with a bar across it, between a robot and a doctor" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>A number with no sentence is refused.</h2><p>The check is plain code. It asks whether the number appears, word for word, in the cited passage.</p></div>
+      <div class="beat"><h3>The doctor never sees that claim.</h3><p>It's dropped, not retried, and logged as a labelled failure.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="silence">
+  <div class="pin">
+    <img class="still" src="/assets/pic/galen-lamps.webp" width="1600" height="900" alt="The same ward three times: the robot shows an empty book, then a book with a red barred seal, then stands dark beside unlit shelves" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Silence is not a recommendation.</h2><p>No guideline covers this, guidelines advise against it, and the search failed are three different answers.</p></div>
+      <div class="beat"><h3>A failed search must say so.</h3><p>A doctor who reads it as a no could act on it. So the three states must never look alike.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="clocks">
+  <div class="pin">
+    <img class="still" src="/assets/pic/galen-clock.webp" width="1600" height="900" alt="Two glass clocks behind an open book whose right-hand chapter is new teal pages while the rest stays ivory" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Every rule carries two clocks.</h2><p>When it took effect, and when the library learned of it. The second can't be recovered later.</p></div>
+      <div class="beat"><h3>Old editions stay readable.</h3><p>A new edition is a new row that replaces only the sections it changes. The children's chapter it never touched stays current.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="status">
+  <h2>What exists, and what doesn't</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">Part</th><th scope="col">State</th></tr></thead>
+    <tbody>
+      <tr><td>The study, with fifteen diagrams and a PDF</td><td>Written</td></tr>
+      <tr><td>A build that fails if a diagram doesn't draw</td><td>Working</td></tr>
+      <tr><td>The service: ingestion, search, the check, the answers</td><td>Designed, not built</td></tr>
+      <tr><td>Retrieval quality and answer accuracy</td><td>Not measured</td></tr>
+      <tr><td>The clinical examples</td><td>Illustrative</td></tr>
+    </tbody>
+  </table></div>
+  <p>The sizing is arithmetic: 20,000 queries a day is 0.23 a second, while ten million documents is about 300 million chunks. The documents, not the traffic, set the design.</p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>Extract, then compose</h3><p>A freely written answer reads better, but then I can't say which evidence produced a sentence. The cost is a stiffer answer, and it's the choice I'd revisit with doctors first.</p></li>
+    <li><h3>Search by words and by meaning</h3><p>Meaning search misses codes and terms like eGFR. Word search can't link "kidney disease" to "renal insufficiency". So the design runs both and merges the ranks.</p></li>
+    <li><h3>Keep private protocols apart</h3><p>A vector search that forgets its filter can return another hospital's protocol. So private documents get their own collection, not a filter column.</p></li>
+    <li><h3>Never cache answers by similarity</h3><p>A child's dose and an adult's dose make very similar questions. Serving one for the other would be a patient safety failure.</p></li>
+  </ul>
+</section>
+<section class="after" id="read">
+  <h2>Try it</h2>
+  <p>There's nothing to run, but you can <a href="https://rppol.github.io/galen/">read the whole design</a>, including one question traced from start to finish.</p>
+</section>
+<a class="next" href="/work/hyperdrive/"><img src="/assets/pic/more-hyperdrive.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>Hyperdrive</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybertron, by Rutik Pol</title>
+<meta name="description" content="A CPU server for BERT-style models that says no at once: seven slots, no hidden queue, and FP16 at 1.9 times the speed of FP32.">
+<meta property="og:title" content="Cybertron, by Rutik Pol">
+<meta property="og:description" content="A CPU server for BERT-style models that says no at once.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rppol.github.io/work/cybertron/">
+<meta property="og:image" content="https://rppol.github.io/assets/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
+</head>
+<body data-scenes="/work/cybertron/scenes.js">
+<a class="skip" href="#main">Skip to the text</a>
+<canvas id="film" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="name" href="/">Rutik Pol</a>
+  <nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#experience">Experience</a><a href="/resume/">Résumé</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a></nav>
+</header>
+<section class="scene hero" id="top">
+  <div class="pin">
+    <img class="still" src="/assets/pic/cybertron.webp" width="1600" height="900" alt="A processor taken apart: metal lid, silicon die with seven lanes, circuit board and gold pins">
+    <div class="copy"><h1>Cybertron</h1>
+    <p class="lede">A CPU server for BERT-style models that says no at once.</p>
+    <p class="made">Python, FastAPI, OpenVINO. Built by me in November 2026.</p>
+    <div class="acts"><a class="pill" href="https://github.com/rppol/cybertron">Read the code</a><a class="quiet" href="#try">Try it</a></div></div>
+  </div>
+</section>
+<main id="main">
+<section class="scene" id="model">
+  <div class="pin">
+    <img class="still" src="/assets/pic/cybertron-model.webp" width="1600" height="900" alt="A cube of glass rods and steel balls, like the layers of a network" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Point it at a folder.</h2><p>It reads the shape of the model from its weights, turns it into an OpenVINO graph and compiles that for the CPU.</p></div>
+      <div class="beat"><h3>If something is off, it won't start.</h3><p>A decoder, a missing head, or labels that don't fit: it stops at startup, before the first request.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="slots">
+  <div class="pin">
+    <img class="still" src="/assets/pic/cybertron-hall.webp" width="1600" height="900" alt="A service hall with seven busy windows and an eighth visitor who turns around at the gate" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Seven windows. No queue.</h2><p>On my machine OpenVINO chose seven. Each request takes one and runs in it.</p></div>
+      <div class="beat"><h3>The eighth hears it at once.</h3><p>It gets a 429 and a hint to come back in a second. In a hidden queue, it would wait without knowing why.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="precision">
+  <div class="pin">
+    <img class="still" src="/assets/pic/cybertron-precision.webp" width="1600" height="900" alt="A stack of eight thin steel plates" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>Half the bits, 1.9 times the speed.</h2><p>FP16 handled 163 texts a second, FP32 handled 86. It also used about 390 MB less memory.</p></div>
+      <div class="beat"><h3>Smaller weights alone did nothing.</h3><p>Weights stored as INT8 were no faster and took more memory. The precision of the arithmetic made the difference.</p></div>
+    </div>
+  </div>
+</section>
+<section class="scene" id="limits">
+  <div class="pin">
+    <img class="still" src="/assets/pic/cybertron-nan.webp" width="1600" height="900" alt="A glass ball with a crack through it" loading="lazy">
+    <div class="copy">
+      <div class="beat"><h2>One pair of settings broke it.</h2><p>INT8 weights with 16-bit arithmetic returned NaN under load.</p></div>
+      <div class="beat"><h3>So the service rules it out.</h3><p>INT8 now always runs at 32 bits. And a test fails if memory grows by 10% after warm-up: it went from 868 to 884 MB.</p></div>
+    </div>
+  </div>
+</section>
+<section class="after" id="figures">
+  <h2>Measured</h2>
+  <div class="scroller"><table class="figures">
+    <thead><tr><th scope="col">Setting</th><th scope="col">Clients</th><th scope="col">Texts a second</th><th scope="col">Median wait</th><th scope="col">Peak memory</th></tr></thead>
+    <tbody>
+      <tr><td>FP32, many streams</td><td>4</td><td>86</td><td>431 ms</td><td>1,142 MB</td></tr>
+      <tr><td>FP16, many streams</td><td>4</td><td>163</td><td>225 ms</td><td>751 MB</td></tr>
+      <tr><td>INT8, many streams</td><td>4</td><td>84</td><td>437 ms</td><td>1,298 MB</td></tr>
+      <tr><td>FP32, one stream</td><td>1</td><td>95</td><td>81 ms</td><td>880 MB</td></tr>
+    </tbody>
+  </table></div>
+  <p>DistilBERT on an Apple M5 with 10 cores, 8 texts in each request, 15 seconds per run. An x86 server will give other numbers. <a href="https://github.com/rppol/cybertron/blob/main/docs/tuning.md">All the runs</a></p>
+</section>
+<section class="after" id="choices">
+  <h2>Choices I made</h2>
+  <ul class="choices">
+    <li><h3>Refuse early</h3><p>A queue inside the server hides the problem from the one who could solve it. With a 429, a client or a load balancer can go to another copy right away.</p></li>
+    <li><h3>Check before you serve</h3><p>The server loads weights without running pickled code, never runs remote code, and stops at startup when the model and its settings don't match.</p></li>
+    <li><h3>A health check that can't be starved</h3><p>The deep check runs on a request kept apart from the pool, so it still answers when every slot is busy.</p></li>
+  </ul>
+</section>
+<section class="after" id="try">
+  <h2>Try it</h2>
+  <div class="bench" id="cybertron-demo">
+<p class="note">Add clients until it refuses, then switch to FP16. It runs at quarter speed, with the latencies I measured for DistilBERT on an Apple M5.</p>
+      <div class="machine">
+    <canvas id="pool" role="img" aria-label="Requests enter a pool of seven slots. When all are busy, new requests bounce off with a 429."></canvas>
+    <div class="controls">
+      <label>Clients <output id="clientsOut">6</output><input id="clients" type="range" min="1" max="16" value="6"></label>
+      <div class="pick" role="radiogroup" aria-label="Precision"><button role="radio" aria-checked="true" data-p="FP32">FP32</button><button role="radio" aria-checked="false" data-p="FP16">FP16</button></div>
+      <p class="count"><b id="served">0</b> answered <b id="refused">0</b> refused</p>
+    </div>
+  </div>
+  </div>
+</section>
+<a class="next" href="/work/lora/"><img src="/assets/pic/lora.webp" width="1600" height="900" alt="" loading="lazy"><span>Next project<b>LORA</b></span></a>
+</main>
+<footer><p>Rutik Pol</p><p><a href="https://github.com/rppol">GitHub</a><a href="https://www.linkedin.com/in/rutikpol/">LinkedIn</a><a href="/resume/">Résumé</a></p><p class="credit">The product pictures are generated illustrations.</p></footer>
+<script src="/main.js" type="module"></script>
+</body>
+</html>
