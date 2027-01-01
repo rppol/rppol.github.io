@@ -19,7 +19,7 @@
 <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && window.WebGL2RenderingContext) document.documentElement.className = "film";</script>
 </head>
 <body data-scenes="/home.js">
-<a class="skip" href="#stack">Skip to the work</a>
+<a class="skip" href="#board">Skip to the work</a>
 <canvas id="film" aria-hidden="true"></canvas>
 <header class="bar">
   <a class="name" href="#top">Rutik Pol</a>
@@ -40,23 +40,23 @@
   <div class="pin">
     <div class="copy"><h1>I build AI systems end to end.</h1>
     <p class="lede">From the GPU to the agent, and every layer between. I'm Rutik Pol, an AI architect. I work at Delta Exchange.</p>
-    <div class="acts"><a class="pill" href="#stack">See the whole stack</a><a class="quiet" href="#nvidia">Where I've worked</a></div></div>
+    <div class="acts"><a class="pill" href="#board">See how it fits together</a><a class="quiet" href="#nvidia">Where I've worked</a></div></div>
   </div>
 </section>
 <main>
-<section class="scene" id="stack" aria-labelledby="stack-name">
+<section class="scene" id="board" aria-labelledby="board-name">
   <div class="pin">
-    <img class="still" src="/assets/pic/stack.webp" width="1600" height="900" alt="A glass tower with seven lit floors, and small glass robots at work on each one" loading="lazy">
+    <img class="still" src="/assets/pic/board.webp" width="1600" height="900" alt="A large circuit board with seven small lit districts, joined by one gold line" loading="lazy">
     <div class="copy">
-      <div class="beat"><h2 id="stack-name">The whole stack</h2><p class="lede">Seven floors, and I've worked on each of them. Start at the bottom.</p></div>
+      <div class="beat"><h2 id="board-name">One board, end to end.</h2><p class="lede">These are the parts of an AI system. I've worked on all of them. Follow the gold line.</p></div>
       <div class="beat"><h3>GPUs</h3><p class="lede">Many models share one card.</p><p>A small model doesn't fill a GPU. I split cards with MIG and time-slicing, so they don't sit half empty.</p><div class="acts"><a class="quiet" href="https://rppol.medium.com/stop-wasting-your-gpus-a-guide-to-high-density-deployments-in-kubernetes-32383dd48984">How it works</a></div></div>
       <div class="beat"><h3>DevOps</h3><p class="lede">Machines arrive when the work does.</p><p>Kubernetes with KEDA and Karpenter, Docker, Terraform and Jenkins. On AWS, GCP and Azure, and in closed networks.</p></div>
       <div class="beat"><h3>Fine-tuning</h3><p class="lede">Big models teach small ones.</p><p>I've fine-tuned models from 1 to 70 billion parameters with LoRA and QLoRA, and distilled them into 7B and DistilBERT models.</p></div>
-      <div class="beat"><h3>Inference</h3><p class="lede">Many answers at the same time.</p><p>vLLM and Triton at about 400 transactions a second, with continuous batching. Speculative decoding tripled the speed.</p><div class="acts"><a class="quiet" href="/work/cybertron/">Cybertron, my own server</a></div></div>
       <div class="beat"><h3>MLOps</h3><p class="lede">Every model has a record.</p><p>MLflow and DVC keep the runs and the data. In Hyperdrive, a script compares the runs and sends the best one to production.</p><div class="acts"><a class="quiet" href="/work/hyperdrive/">Hyperdrive</a></div></div>
+      <div class="beat"><h3>Inference</h3><p class="lede">Many answers at the same time.</p><p>vLLM and Triton at about 400 transactions a second, with continuous batching. Speculative decoding tripled the speed.</p><div class="acts"><a class="quiet" href="/work/cybertron/">Cybertron, my own server</a></div></div>
       <div class="beat"><h3>Backends</h3><p class="lede">Nothing gets lost on the way.</p><p>One payments monolith became four services that took more than 60 million transactions a day. Messages that fail are recovered.</p><div class="acts"><a class="quiet" href="https://rppol.medium.com/distributed-rate-limiting-with-bucket4j-redis-sqs-efbb9929c28a">Distributed rate limiting</a></div></div>
       <div class="beat"><h3>Agents</h3><p class="lede">They propose. A person decides.</p><p>My agents look for new rules every night and throw out half of their own ideas. A person approves every change.</p><div class="acts"><a class="quiet" href="/work/atrium/">Atrium</a> <a class="quiet" href="/work/mention/">claude-tag-poc</a></div></div>
-      <div class="beat"><h3>One person, top to bottom.</h3><p>I can design the system, train the model, ship it and keep it running.</p><div class="acts"><a class="pill" href="/resume/">One-page résumé</a><a class="quiet" href="#nvidia">Where I've worked</a></div></div>
+      <div class="beat"><h3>One person for the whole board.</h3><p>I can design the system, train the model, ship it and keep it running.</p><div class="acts"><a class="pill" href="/resume/">One-page résumé</a><a class="quiet" href="#nvidia">Where I've worked</a></div></div>
     </div>
   </div>
 </section>

@@ -96,12 +96,12 @@ export function film(canvas, sections, make, onFrame) {
 
   /* ---- dust: a scene is drawn small, and each point takes its place and colour from a lit pixel ---- */
   const GW = 400; let fbo, GH;
-  const pose = (i) => { const wide = view.asp > 1.15; view.fit = wide ? Math.min(1, view.asp / 1.5) : view.asp / 1.02; view.ox = wide ? SCENES[i].x : 0; view.oy = wide ? 0 : 0.34; };
+  const pose = (i, p = 0.5) => { const wide = view.asp > 1.15; view.fit = wide ? Math.min(1, view.asp / 1.5) : view.asp / 1.02; view.ox = wide ? SCENES[i].x : 0; view.oy = wide ? 0 : 0.34; view.fit *= mix(0.965, 1.035, soft(p)); }; // the camera never stands still
   function sample(i, p) {
     GH = Math.max(60, Math.round(GW / view.asp)); let gw = GW; if (view.asp < 1) { GH = 400; gw = Math.round(400 * view.asp); }
     fbo ??= gl.createFramebuffer(); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gw, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, gw, GH); gl.clear(gl.COLOR_BUFFER_BIT);
-    const keep = { ...view }; view.tx = view.ty = 0; view.alpha = 1; pose(i); const was = at; at = i; SCENES[i].draw(p, 0); at = was; Object.assign(view, keep);
+    const keep = { ...view }; view.tx = view.ty = 0; view.alpha = 1; pose(i, p); const was = at; at = i; SCENES[i].draw(p, 0); at = was; Object.assign(view, keep);
     const px = new Uint8Array(gw * GH * 4); gl.readPixels(0, 0, gw, GH, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t); gl.viewport(0, 0, canvas.width, canvas.height);
     const sum = new Float32Array(gw * GH); let s = 0; for (let k = 0; k < sum.length; k++) { const l = Math.max(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]); s += l > 16 ? 30 + l : 0; sum[k] = s; }
     const list = []; let k = 0; for (let n = 0; n < COUNT; n++) { const v = ((n + Math.random()) / COUNT) * s; while (k < sum.length - 1 && sum[k] < v) k++; const x = (k % gw) + Math.random(), y = ((k / gw) | 0) + Math.random(); list.push([(x / gw) * 2 - 1, (y / GH) * 2 - 1, px[k * 4] / 255, px[k * 4 + 1] / 255, px[k * 4 + 2] / 255]); }
@@ -132,7 +132,7 @@ export function film(canvas, sections, make, onFrame) {
   }
 
   /* ---- time line ---- */
-  let marks = [], H = 1, y = scrollY, last = 0, live = true, mx = 0, my = 0;
+  let marks = [], H = 1, y = scrollY, speed = 0, last = 0, live = true, mx = 0, my = 0;
   function measure() {
     H = canvas.clientHeight; const d = Math.min(small ? 2 : 1.75, devicePixelRatio), w = Math.round(canvas.clientWidth * d), h = Math.round(H * d);
     marks = sections.map((s) => { const r = s.getBoundingClientRect(); return { top: r.top + scrollY, pin: Math.max(1, r.height - H) }; });
@@ -145,7 +145,9 @@ export function film(canvas, sections, make, onFrame) {
   if (matchMedia("(pointer: fine)").matches) addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
   function tick(now) {
     requestAnimationFrame(tick); const dt = Math.min(0.05, (now - last) / 1000), time = now / 1000; last = now;
-    const jump = Math.abs(scrollY - y) > H * 3; y = jump ? scrollY : y + (scrollY - y) * (1 - Math.exp(-dt * 11)); if (Math.abs(scrollY - y) < 0.2) y = scrollY;
+    const jump = Math.abs(scrollY - y) > H * 3; if (jump) { y = scrollY; speed = 0; }
+    for (let n = 0; n < 4; n++) { speed += ((scrollY - y) * 121 - speed * 22) * (dt / 4); y += speed * (dt / 4); } // a spring without bounce, so that the film starts and stops softly
+    if (Math.abs(scrollY - y) < 0.2 && Math.abs(speed) < 4) { y = scrollY; speed = 0; }
     view.tx += (mx * 0.1 - view.tx) * 0.06; view.ty += (-my * 0.07 - view.ty) * 0.06;
     let i = marks.length - 1; while (i > 0 && y < marks[i].top - H * 0.5) i--;
     onFrame(marks.map((m) => (y - m.top) / m.pin), i);
@@ -155,12 +157,12 @@ export function film(canvas, sections, make, onFrame) {
     for (let k = 0; k < marks.length; k++) {
       const m = marks[k], n = marks[k + 1], join = SCENES[k].join && n, joined = k > 0 && SCENES[k - 1].join;
       // How far the stream out of scene j has come.
-      const flow = (j) => span(y, marks[j].top + marks[j].pin - H * 0.15, marks[j + 1].top + H * 0.05);
+      const flow = (j) => span(y, marks[j].top + marks[j].pin - H * 0.24, marks[j + 1].top + H * 0.1);
       if ((join && y > n.top) || (joined && y < m.top)) continue;
       const inn = k === 0 || joined ? 1 : flow(k - 1), outt = n && !join ? flow(k) : 0; if (inn === 0 || outt === 1 || !ready(k)) continue;
       view.alpha = fade * (flows[k - 1]?.ready || inn === 1 ? ramp(inn, 0.82, 1) : inn) * (flows[k]?.ready ? 1 - ramp(outt, 0, 0.14) : 1 - outt);
-      const q = clamp((y - m.top) / (join ? n.top - m.top : m.pin)); at = k; pose(k);
-      if (join) { const on = ramp(q, 0.55, 1); view.ox = mix(view.ox, view.asp > 1.15 ? SCENES[k + 1].x : 0, on); if (k === 0) view.oy *= on; } // the object moves to its place in the next section
+      const q = clamp((y - m.top) / (join ? n.top - m.top : m.pin)); at = k; pose(k, q);
+      if (join) { const on = ramp(q, 0.55, 1); view.ox = mix(view.ox, view.asp > 1.15 ? SCENES[k + 1].x : 0, on); } // the object moves to its place in the next section
       SCENES[k].draw(q, time);
       if (outt > 0 && flows[k]?.ready) { view.alpha = fade; dust(flows[k], outt, time, ramp(outt, 0, 0.1) * (1 - ramp(outt, 0.88, 1)), 0.34); }
     }

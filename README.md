@@ -11,7 +11,7 @@ python3 -m http.server 8000
 | File | What it does |
 | --- | --- |
 | `film.js` | The scroll film: photo layers, live labels and about 46,000 points on one WebGL 2 canvas |
-| `home.js`, `work/*/scenes.js` | The scenes of each page |
+| `home.js`, `work/*/scenes.js` | The scenes of each page, with the places of their labels |
 | `main.js` | The text that goes with the film, and the panels |
 | `demos.js` | The six small working versions |
 | `ui.js` | Labels and cards that the scenes draw |
